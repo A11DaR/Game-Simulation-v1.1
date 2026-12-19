@@ -1619,6 +1619,133 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           font-size: 11px;
         }
       }
+      #pager {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      #pager button {
+        background: #08687d;
+        border: 1px solid #94f8ec;
+        border-radius: 50%;
+        font-size: 24px;
+        width: clamp(33px, 9vmin, 42px);
+        height: clamp(33px, 9vmin, 42px);
+        color: white;
+        line-height: 1;
+        padding-bottom: 4px;
+      }
+      #pager button:hover {
+        background: #168f98;
+      }
+      #pager[hidden] {
+        display: none;
+      }
+      #wheel.paged #wheelCenter {
+        gap: 5px;
+      }
+      #wheel.paged #spokes button {
+        width: 29.5%;
+        height: 16.5%;
+        font-size: clamp(11px, 3vmin, 15px);
+      }
+      @media (max-height: 430px) {
+        #wheel.paged #wheelFace {
+          display: none;
+        }
+        #wheel.paged #wheelCenter {
+          gap: 3px;
+        }
+      }
+      @media (max-width: 350px), (max-height: 350px) {
+        #pager {
+          gap: 3px;
+          font-size: 10px;
+        }
+        #wheel.paged #spokes button {
+          font-size: 10px;
+        }
+      }
+
+      #endShow {
+        display: none;
+        position: absolute;
+        left: 50%;
+        bottom: var(--bottom);
+        transform: translateX(-50%);
+        font-size: 13px;
+        background: #01354de8;
+        box-shadow: var(--glass);
+        border-radius: 21px;
+        padding: 8px 15px;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      #endShow b {
+        color: #ffdc6c;
+        font-size: 18px;
+      }
+      #lineTime {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 3px;
+        background: #ffe577;
+        transform-origin: left center;
+      }
+      #hud.showtime #endShow {
+        display: flex;
+      }
+      #hud.showtime
+        :is(
+          #heroPanel,
+          #info,
+          #catchPanel,
+          #map,
+          #desk,
+          #message,
+          #nav,
+          #tags,
+          #combo,
+          #floatScore,
+          #social,
+          #extra,
+          #skill,
+          #touchActions
+        ) {
+        display: none;
+      }
+      #hud.showtime #actions {
+        display: flex;
+        right: var(--pad);
+        left: auto;
+        bottom: var(--bottom);
+        transform: none;
+      }
+      #hud.showtime #stick {
+        opacity: 0.28;
+      }
+      #hud.showtime #roster {
+        opacity: 0.72;
+      }
+      @media (max-width: 579px) {
+        #hud.showtime #endShow {
+          bottom: calc(var(--bottom) + 148px);
+          font-size: 12px;
+        }
+      }
+      @media (max-height: 425px) {
+        #hud.showtime #endShow {
+          left: var(--pad);
+          top: calc(var(--top) + 57px);
+          bottom: auto;
+          transform: none;
+          font-size: 11px;
+          padding: 3px 9px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1712,6 +1839,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div id="roster" aria-label="Команда"></div>
       <div id="info" hidden></div>
       <button id="meet" hidden></button>
+      <button id="endShow" aria-label="Закончить трюк">
+        <span id="caption"></span><b>×</b><i id="lineTime"></i>
+      </button>
       <div id="actions">
         <button id="social" title="Общение"><kbd>F</kbd>Друзья</button>
         <button id="tricks" title="Колесо трюков"><kbd>R</kbd>Трюки</button>
@@ -1805,8 +1935,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <section id="wheel" hidden aria-label="Колесо трюков">
         <div id="spokes"></div>
         <div id="wheelCenter">
-          <canvas id="wheelFace" width="112" height="112"></canvas><b id="wheelName"></b
-          ><button id="wheelClose">Закрыть</button>
+          <canvas id="wheelFace" width="112" height="112"></canvas><b id="wheelName"></b>
+          <div id="pager" hidden>
+            <button id="prevSet" aria-label="Предыдущие трюки">‹</button><strong id="part"></strong
+            ><button id="nextSet" aria-label="Следующие трюки">›</button>
+          </div>
+          <button id="wheelClose">Закрыть</button>
         </div>
       </section>
     </div>
@@ -2551,7 +2685,26 @@ THE SOFTWARE.
             face: 1.29,
             station: [0, 0],
             moves: ["Лай", "Прыжок"],
-            tricks: ["Лай", "Мячик", "Бай-бай"],
+            tricks: [
+              "Стойка",
+              "На задних",
+              "На одном",
+              "Ножницы",
+              "Пируэт",
+              "Танго",
+              "Сальто",
+              "Винт",
+              "Бочка",
+              "Самолёт",
+              "Ку-ку",
+              "Хлопки",
+              "Мячик",
+              "Подброс",
+              "Карусель",
+              "Чеканка",
+              "Лай",
+              "Бай-бай",
+            ],
             bio: "Лай разгоняет медуз и зовёт друзей. В прыжке можно перелететь через сеть.",
             skin: {
               back: 0x3c2221,
@@ -2657,7 +2810,8 @@ THE SOFTWARE.
               "#include <fog_fragment>",
               `
  float edge=1.-max(0.,dot(normal,normalize(vViewPosition)));
- gl_FragColor.rgb+=vec3(.17,.27,.28)*edge*edge*edge;
+ gl_FragColor.rgb+=vec3(.15,.22,.24)*edge*edge*edge;
+ gl_FragColor.rgb*=.965+.035*smoothstep(-.2,.6,normal.y);
  #include <fog_fragment>
  `,
             );
@@ -2762,7 +2916,7 @@ THE SOFTWARE.
             [1.53, 0.156],
           ];
           const profile = rest.map((r) => r.slice()),
-            steps = 24,
+            steps = 32,
             uv = [],
             ids = [],
             tints = [];
@@ -2800,7 +2954,12 @@ THE SOFTWARE.
               for (let j = 0; j < steps; j++) {
                 let a = (j * TAU) / steps,
                   q = sin(a) * h * (1 + 0.022 * breath);
-                attr.setXYZ(i * steps + j, w * cos(a), y + cy * q, z + cz * q);
+                attr.setXYZ(
+                  i * steps + j,
+                  w * cos(a) + 0.034 * max(0, 4 - i) * power * cos(phase + i * 0.53),
+                  y + cy * q,
+                  z + cz * q,
+                );
               }
             }
             skin.computeVertexNormals();
@@ -2810,7 +2969,8 @@ THE SOFTWARE.
           // Череп, морда и влажный нос. Лёгкий изгиб усов меняет силуэт в профиль.
           const fixed = group(head),
             jaw = group(head, 0, -0.165, 0.365);
-          ball(fixed, c.flank, 0, 0.012, -0.035, 0.441, 0.41, 0.453);
+          ball(fixed, c.flank, 0, 0.012, -0.035, 0.444, 0.422, 0.476);
+          ball(fixed, 0x623526, 0, 0.121, -0.127, 0.388, 0.342, 0.37);
           ball(fixed, 0x683c2c, 0, -0.074, 0.182, 0.361, 0.278, 0.398);
           ball(fixed, 0x693c2d, 0, 0.012, 0.361, 0.239, 0.172, 0.295).rotation.x = 0.16;
           ball(jaw, 0x8b5136, 0, -0.05, 0.104, 0.24, 0.108, 0.205);
@@ -2824,7 +2984,7 @@ THE SOFTWARE.
             eye.rotation.y = s * 0.618;
             ball(eye, 0x382325, 0, 0, -0.009, 0.114, 0.117, 0.053);
             ball(eye, 0x744224, 0, 0, 0.008, 0.093, 0.095, 0.054);
-            ball(eye, eyeBlack, 0, 0.008, 0.03, 0.082, 0.084, 0.053);
+            ball(eye, eyeBlack, 0, 0.008, 0.032, 0.08, 0.082, 0.055);
             ball(eye, gleam, -0.026, 0.041, 0.074, 0.022, 0.022, 0.011);
             ball(eye, gleam, 0.031, -0.012, 0.075, 0.009, 0.009, 0.006);
             path(fixed, 0x824a32, 0.012, [
@@ -2837,6 +2997,13 @@ THE SOFTWARE.
             ear.rotation.y = -s * 0.25;
             ball(fixed, 0x2b1c20, s * 0.456, 0.045, -0.092, 0.028, 0.048, 0.088).rotation.x = 0.4;
             ball(fixed, c.lip, s * 0.124, -0.091, 0.531, 0.177, 0.135, 0.152);
+            path(fixed, 0x623925, 0.011, [
+              [s * 0.148, 0.157, 0.346],
+              [s * 0.239, 0.195, 0.3],
+              [s * 0.34, 0.16, 0.224],
+              [s * 0.39, 0.09, 0.16],
+            ]);
+            ball(fixed, 0x926046, s * 0.403, 0.112, -0.206, 0.042, 0.064, 0.094).rotation.x = -0.27;
             ball(fixed, 0x0e1012, s * 0.061, 0.012, 0.709, 0.023, 0.029, 0.009).rotation.z = s * 0.59;
             path(fixed, 0x371820, 0.012, [
               [0, -0.157, 0.643],
@@ -2858,8 +3025,8 @@ THE SOFTWARE.
                 0.004,
               );
             }
-            for (let j = 0; j < 8; j++) {
-              const u = j / 7,
+            for (let j = 0; j < 11; j++) {
+              const u = j / 10,
                 x = 0.165 + (j % 3) * 0.029,
                 y = -0.073 - 0.086 * u;
               path(
@@ -2869,7 +3036,7 @@ THE SOFTWARE.
                 [
                   [s * x, y, 0.654 - (x - 0.134) * 0.23],
                   [s * (x + 0.18), y + 0.043 - u * 0.08, 0.694],
-                  [s * (0.51 + 0.086 * sin(j * 2)), y + 0.146 - u * 0.29, 0.58 + 0.05 * sin(j * 6)],
+                  [s * (0.548 + 0.084 * sin(j * 2)), y + 0.146 - u * 0.29, 0.58 + 0.05 * sin(j * 6)],
                 ],
                 4,
                 7,
@@ -2896,6 +3063,8 @@ THE SOFTWARE.
             flippers,
             feet,
             jaw,
+            bend,
+            beard: muzzle,
             air: 1,
             extension: 0,
             phase: 0,
@@ -2937,6 +3106,151 @@ THE SOFTWARE.
           return animal;
         }
         // Друзья. У каждого героя свой скелет, запас воздуха и портрет.
+        // Поверхность тела параметризована вдоль хребта. Пятна лежат прямо на шерсти.
+        function trunk(parent, data) {
+          const c = data.skin,
+            wal = data.id === 1,
+            dad = data.id === 3,
+            pup = data.id === 4;
+          const [w, h, l] = wal
+            ? [0.822, 0.743, 1.51]
+            : dad
+              ? [0.642, 0.639, 1.22]
+              : pup
+                ? [0.613, 0.593, 1.093]
+                : [0.698, 0.67, 1.104];
+          const v = [],
+            ii = [],
+            cols = [],
+            rows = wal ? 60 : 32,
+            n = 40;
+          const dark = new T.Color(c.back),
+            mid = new T.Color(c.flank),
+            light = new T.Color(c.throat);
+          function point(a, b, offset = 0) {
+            const z = sin(b),
+              side = sin(a),
+              taper = 1 + z * (wal ? 0.135 : dad ? 0.196 : 0.128);
+            const crease = wal
+              ? (0.029 * cos(z * 40 + side * 1.6) + 0.012 * sin(z * 80)) *
+                clip((z + 0.02) * 2.6) *
+                clip((1 - z) * 3.4)
+              : 0;
+            const r = cos(b) * taper * (1 + crease);
+            return [
+              cos(a) * (w * r + offset),
+              side * (h * r + offset) + 0.061 * z * z + 0.049 * z - 0.016,
+              l * z - 0.094,
+            ];
+          }
+          for (let i = 0; i <= rows; i++)
+            for (let j = 0; j < n; j++) {
+              const a = (j * TAU) / n,
+                b = PI * (i / rows - 0.5),
+                z = sin(b),
+                f = sin(a);
+              v.push(...point(a, b));
+              const col = dark
+                .clone()
+                .lerp(mid, clip(0.72 - f))
+                .lerp(light, clip((-f - 0.2) * 1.65));
+              const m = wal ? 0.045 : 0.021;
+              col.multiplyScalar(0.975 + m * sin(9 * a + sin(13 * z)) * sin(z * 17) + m * cos(j * 5 + i * 3));
+              cols.push(...col.toArray());
+              if (i) {
+                let q = (i - 1) * n + j,
+                  r = (i - 1) * n + ((j + 1) % n);
+                ii.push(q, r, q + n, q + n, r, r + n);
+              }
+            }
+          if (!wal)
+            for (let j = 0; j < 110; j++) {
+              const a = j * 2.39996,
+                b = Math.asin((j + 0.5) / 55 - 1);
+              if (sin(a) < -0.31 || abs(b) > 1.26) continue;
+              const r = 0.059 + 0.033 * sin(j * 5.78),
+                off = v.length / 3;
+              const color = mid.clone().lerp(new T.Color(c.spot), 0.59 + 0.23 * cos(j * 3));
+              for (let k = 0; k < 14; k++)
+                for (let e of [0, 1]) {
+                  const ang = (TAU * k) / 14,
+                    d = r * (0.76 + e * 0.28) * (1 + 0.097 * cos(ang * 3 + j));
+                  v.push(...point(a + (d * cos(ang)) / (w * cos(b)), b + (d * 1.28 * sin(ang)) / l, 0.0036));
+                  cols.push(...color.toArray());
+                  const p = off + 2 * k,
+                    q = off + 2 * ((k + 1) % 14);
+                  if (!e) ii.push(p, p + 1, q, q, p + 1, q + 1);
+                }
+            }
+          mesh(parent, geom(v, ii, cols), 0xffffff);
+          if (pup)
+            for (let i = 0; i < 310; i++) {
+              let a = i * 2.4,
+                b = Math.asin((i + 0.5) / 155 - 1);
+              if (sin(a) < -0.32) continue;
+              const p = point(a, b, -0.008);
+              const tuft = mesh(parent, jewel, i % 4 ? c.back : c.spot, ...p, 0.018, 0.018, 0.05);
+              tuft.quaternion.setFromUnitVectors(
+                new V(0, 0, 1),
+                new V(0.55 * cos(a), 0.55 * sin(a), -1).normalize(),
+              );
+            }
+        }
+        // Перепонка с мягким гребнем каждого пальца и короткими коготками.
+        function paddle(parent, s, c, wal, hind) {
+          const xyz = [],
+            ix = [],
+            colors = [],
+            n = 24,
+            rows = 15;
+          const len = hind ? (wal ? 0.84 : 0.71) : wal ? 1.14 : 0.726,
+            wide = hind ? 0.268 : wal ? 0.269 : 0.174;
+          const base = new T.Color(c.fin),
+            tip = new T.Color(c.flank);
+          for (let k = 0; k <= rows; k++)
+            for (let j = 0; j < n; j++) {
+              const u = k / rows,
+                a = (j * TAU) / n,
+                t = cos(a),
+                ridge = cos(PI * t * 5);
+              const r = 0.67 + 0.5 * sin(u * 2.49) - 0.34 * u ** 9;
+              const x = len * u * (1 - (hind ? 0.045 : 0.151) * t * t - 0.035 * cos(PI * t * 5) * u ** 5);
+              const y =
+                sin(a) * (0.105 - 0.061 * u) * (1 - u ** 13) * (1 - 0.145 * ridge) - 0.042 * sin(PI * u);
+              const z = wide * r * t - 0.147 * u * u;
+              xyz.push(...(hind ? [s * (z + 0.245 * u + 0.056), y, -x] : [s * x, y, z]));
+              colors.push(
+                ...base
+                  .clone()
+                  .lerp(tip, clip(0.26 * u - 0.14 * ridge))
+                  .toArray(),
+              );
+              if (k) {
+                let p = (k - 1) * n + j,
+                  q = (k - 1) * n + ((j + 1) % n);
+                // Поворот из поперечной оси в продольную сохраняет ориентацию.
+                if (s === 1) ix.push(p, p + n, q, q, p + n, q + n);
+                else ix.push(p, q, p + n, q, q + n, p + n);
+              }
+            }
+          mesh(parent, geom(xyz, ix, colors), 0xffffff);
+          if (!hind && !wal)
+            for (let j = -2; j <= 2; j++) {
+              const t = j * 0.4;
+              mesh(
+                parent,
+                jewel,
+                0x494449,
+                s * len * (0.972 - 0.151 * t * t),
+                0.019,
+                t * wide * 0.65 - 0.14,
+                0.048,
+                0.014,
+                0.017,
+              );
+            }
+        }
+
         function makeFriend(data) {
           const root = group(scene),
             rig = group(root),
@@ -2951,88 +3265,13 @@ THE SOFTWARE.
             wal = data.id === 1,
             dad = data.id === 3,
             baby = data.id === 4;
-          const face = group(head),
+          const beard = group(head),
+            face = group(head),
             jaw = group(head, 0, -0.15, 0.32),
-            sph = new T.SphereGeometry(1, 14, 10);
+            sph = new T.SphereGeometry(1, 22, 16);
           const ell = (p, col, ...v) => mesh(p, sph, col, ...v);
-          const w = wal ? 0.795 : 0.65,
-            h = wal ? 0.73 : 0.628,
-            l = wal ? 1.44 : 1.14;
           root.scale.setScalar(data.scale);
-          ell(body, c.back, 0, 0, -0.09, w, h, l);
-          ell(body, c.throat, 0, -0.177, -0.04, w * 0.952, h * 0.84, l * 0.927);
-          if (wal) {
-            for (let j = 0; j < 6; j++) {
-              const z = 0.22 + j * 0.125;
-              ell(
-                body,
-                j % 2 ? 0x9d604e : 0xa76957,
-                0,
-                0.052,
-                z,
-                0.768 - j * 0.043,
-                0.697 - j * 0.039,
-                0.37 - j * 0.017,
-              ).rotation.x = 0.15;
-            }
-            for (let i = 0; i < 64; i++) {
-              const a = i * 2.4,
-                b = 0.88 * sin(i * 1.4);
-              if (sin(a) < -0.2) continue;
-              mesh(
-                body,
-                pebble,
-                i % 2 ? 0xa16a53 : 0x925849,
-                w * cos(a) * cos(b),
-                h * sin(a) * cos(b),
-                -0.09 + l * sin(b),
-                0.026,
-                0.022,
-                0.029,
-              );
-            }
-          } else {
-            // Контрастные кольца на спинке. Ориентируем каждое по нормали к эллипсоиду.
-            const ring = new T.TorusGeometry(1, 0.165, 4, 10),
-              up = new V(0, 0, 1);
-            for (let j = 0; j < 67; j++) {
-              const a = j * 2.39996,
-                b = Math.asin((2 * (j + 0.5)) / 67 - 1),
-                x = cos(a) * cos(b),
-                y = sin(a) * cos(b),
-                z = sin(b);
-              if (y < -0.18) continue;
-              const r = 0.062 + 0.034 * (0.5 + 0.5 * cos(j * 3.8));
-              let m = mesh(
-                body,
-                ring,
-                c.spot,
-                x * w * 1.012,
-                y * h * 1.012,
-                z * l * 1.012 - 0.09,
-                r,
-                r * 1.28,
-                r,
-              );
-              m.quaternion.setFromUnitVectors(up, new V(x / w, y / h, z / l).normalize());
-            }
-            if (baby)
-              for (let j = 0; j < 156; j++) {
-                const a = j * 2.39996,
-                  b = Math.asin((2 * (j + 0.5)) / 156 - 1);
-                mesh(
-                  body,
-                  pebble,
-                  j % 5 ? c.back : c.spot,
-                  0.639 * cos(a) * cos(b),
-                  0.611 * sin(a) * cos(b),
-                  1.12 * sin(b) - 0.09,
-                  0.032,
-                  0.042,
-                  0.038,
-                );
-              }
-          }
+          trunk(body, data);
           mesh(neck, sph, c.back, 0, 0, 0, 0.395, 0.395, 0.54);
           head.scale.setScalar(wal ? 1.245 : baby ? 1.1 : 1);
           ell(face, c.flank, 0, 0.014, 0, 0.454, 0.432, 0.443);
@@ -3094,29 +3333,88 @@ THE SOFTWARE.
                 }
               mesh(face, geom(vv, ii), 0xffefd1);
             }
-            for (let i = 0; i < (wal ? 52 : 7); i++) {
-              const u = wal ? 0.023 + (i % 9) * 0.037 : 0.117 + 0.047 * (i % 3),
-                y = wal ? -0.014 - 0.03 * Math.floor(i / 9) : -0.069 - i * 0.014;
-              const z = wal ? 0.603 - 1.4 * (u - 0.165) ** 2 - 0.2 * y * y : 0.528 - 0.95 * (u - 0.141) ** 2;
+            // Густые изогнутые вибриссы дают неровный силуэт даже в профиль.
+            for (let i = 0; i < (wal ? 62 : 9); i++) {
+              const q = sin(i * 32.6 + s),
+                x = wal ? 0.027 + 0.033 * (i % 10) + 0.008 * q : 0.129 + 0.028 * (i % 4);
+              const y = wal ? -0.003 - 0.025 * Math.floor(i / 10) + 0.012 * q : -0.063 - 0.012 * i;
+              const z = wal
+                ? 0.605 - 1.61 * (x - 0.16) ** 2 - 2.5 * (y + 0.08) ** 2
+                : 0.53 - 1.31 * (x - 0.14) ** 2;
+              const len = wal ? 0.168 + 0.049 * q + 0.067 * (1 - x * 2) : 0.312 + 0.044 * q;
+              const fx = x * (wal ? 1.45 : 1) + 0.022 * q;
               path(
-                face,
-                wal ? (i % 3 ? 0xf1d09a : 0xe4bc8b) : 0xf8f1d8,
-                wal ? 0.0068 : 0.0036,
+                beard,
+                wal ? [0xd4a573, 0xeac69a, 0xf3d5ad, 0xc49566][i % 4] : 0xfff0ce,
+                wal ? 0.0062 : 0.0036,
                 [
-                  [s * u, y, z],
-                  [s * (u + (wal ? 0.01 : 0.136)), y - (wal ? 0.086 : 0), z + 0.046],
+                  [s * x, y, z],
+                  [s * (x + (wal ? 0.025 : 0.129)), y + (wal ? -0.044 : 0.023), z + 0.049],
                   [
-                    s * (u + (wal ? 0.028 : 0.305)),
-                    y + (wal ? -0.18 - 0.072 * cos(i) : 0.07 - i * 0.033),
-                    z + (wal ? 0.056 : -0.011),
+                    s * (wal ? fx : x + len),
+                    y + (wal ? -len : 0.09 - i * 0.032),
+                    z + (wal ? 0.038 + 0.044 * q : -0.05 + 0.021 * q),
                   ],
                 ],
                 4,
-                4,
+                6,
               );
             }
+            if (!wal)
+              for (let j = 0; j < 13; j++) {
+                const x = 0.07 + 0.041 * (j % 4),
+                  y = -0.073 - 0.023 * Math.floor(j / 4);
+                mesh(
+                  face,
+                  jewel,
+                  0x796c63,
+                  s * x,
+                  y,
+                  0.533 - 1.94 * (x - 0.125) ** 2 - 2.96 * (y + 0.088) ** 2,
+                  0.007,
+                  0.006,
+                  0.005,
+                );
+              }
+            ell(face, 0x090e11, s * 0.048, 0.014, nose + 0.038, 0.019, 0.03, 0.012).rotation.z = 0.43 * s;
+            if (wal)
+              for (let j = 0; j < 3; j++) {
+                const y = 0.184 + j * 0.042;
+                path(face, 0xa96f54, 0.005, [
+                  [s * 0.035, y + 0.025, 0.383 - j * 0.028],
+                  [s * 0.139, y, 0.38 - j * 0.031],
+                  [s * 0.241, y - 0.021, 0.335 - j * 0.027],
+                ]);
+              }
+            if (baby)
+              for (let j = 0; j < 13; j++) {
+                let t = j * 0.076 - 0.34;
+                mesh(
+                  face,
+                  jewel,
+                  j % 2 ? c.flank : c.throat,
+                  s * 0.437 * cos(t),
+                  0.014 + 0.418 * sin(t),
+                  0.021 + 0.026 * cos(j * 3),
+                  0.019,
+                  0.019,
+                  0.049,
+                ).rotation.z = t * s;
+              }
             if (dad) {
-              ell(face, 0xfee9c9, s * 0.046, 0.284, 0.335, 0.06, 0.092, 0.025).rotation.z = -s * 0.65;
+              ell(face, 0xfee9c9, s * 0.04, 0.282, 0.342, 0.055, 0.068, 0.027).rotation.z = -s * 0.61;
+              path(
+                face,
+                0xffe8cb,
+                0.025,
+                [
+                  [s * 0.062, 0.292, 0.347],
+                  [s * 0.031, 0.259, 0.369],
+                  [0, 0.229, 0.388],
+                ],
+                7,
+                6,
+              );
               path(face, 0x303944, 0.015, [
                 [s * 0.08, 0.171, 0.423],
                 [0, 0.093, 0.45],
@@ -3131,23 +3429,10 @@ THE SOFTWARE.
             }
             const fin = group(rig, s * (wal ? 0.65 : 0.51), -0.123, 0.43);
             flippers.push(fin);
-            const len = wal ? 0.66 : 0.426;
-            ell(fin, c.fin, s * len * 0.76, 0, -0.067, len, 0.091, wal ? 0.26 : 0.166).rotation.y = s * 0.18;
-            for (let i = 0; i < 4; i++)
-              ell(fin, c.fin, s * len * 1.44, -0.005, -0.227 + i * 0.071, len * 0.38 - 0.02 * i, 0.05, 0.061);
-            const foot = group(rig, s * 0.089, 0, wal ? -1.24 : -1);
+            paddle(fin, s, c, wal, false);
+            const foot = group(rig, s * 0.089, 0, wal ? -1.29 : -1);
             feet.push(foot);
-            for (let i = -1; i <= 1; i++)
-              ell(
-                foot,
-                c.fin,
-                s * (0.136 + i * 0.1),
-                0,
-                -0.255,
-                0.115,
-                0.077,
-                0.36 - 0.026 * abs(i),
-              ).rotation.y = -s * (0.34 + 0.19 * i);
+            paddle(foot, s, c, wal, true);
             merge(fin, wetFur);
             merge(foot, wetFur);
           }
@@ -3157,6 +3442,7 @@ THE SOFTWARE.
               [0, -0.104, 0.532],
               [0, -0.134, 0.51],
             ]);
+          merge(beard, new T.MeshLambertMaterial({ vertexColors: true }));
           merge(body, wetFur);
           merge(face, wetFur);
           merge(jaw, new T.MeshLambertMaterial({ vertexColors: true }));
@@ -3172,6 +3458,8 @@ THE SOFTWARE.
             jaw,
             neck,
             brows,
+            beard,
+            body,
             air: 1,
             extension: 0,
             phase: data.id,
@@ -4549,6 +4837,11 @@ THE SOFTWARE.
           endPair();
           guest = null;
           hero.rest = g.rest;
+          if (hero.turn) {
+            hero.ttl = 0;
+            hero.act = "";
+            hero.juggle = false;
+          }
           hero.turn = 0;
           // Сохраняем позицию ведущего при смене героя посреди путешествия.
           if (!first && flatDistance(a.p, P) > 1.9) {
@@ -4668,7 +4961,7 @@ THE SOFTWARE.
             const yaw = g.yaw,
               wide = portrait ? 0.76 : 1;
             const radius = col ? 4.7 : a === wayne || hero === wayne ? 3.06 : 2.48;
-            const flank = side * (g.call ? 2.03 : radius) * wide,
+            const flank = side * (acrobat() ? 3.7 + col * 1.83 : g.call ? 2.03 : radius) * wide,
               trail = g.call ? -0.16 : col ? -1.5 : 0.23;
             let x = P.x + cos(yaw) * flank + sin(yaw) * trail,
               z = P.z - sin(yaw) * flank + cos(yaw) * trail;
@@ -4807,6 +5100,10 @@ THE SOFTWARE.
           if (!name) return;
           endPair();
           guest = null;
+          if (acrobat()) {
+            hero.turn = hero.ttl = 0;
+            hero.juggle = false;
+          }
           if (refuse(a)) {
             a.ability = 0.24;
             return;
@@ -4915,8 +5212,28 @@ THE SOFTWARE.
             startPair(yo, kat, "double");
           } else {
             if ((name === "Гью" || name === "Нобите") && refuse(hero)) return;
-            act(hero, name, name === "Нэру" ? 4.3 : 3.22);
+            const solo = hero === reggie && name !== "Лай" && name !== "Бай-бай";
+            if (solo) {
+              hero.front = g.yaw;
+              hero.landed = false;
+              hero.hits = 0;
+              hero.jump = 0;
+            }
+            act(
+              hero,
+              name,
+              solo
+                ? name === "На задних"
+                  ? 6.65
+                  : ["Сальто", "Бочка", "Винт"].includes(name)
+                    ? 3.25
+                    : 5.1
+                : name === "Нэру"
+                  ? 4.3
+                  : 3.22,
+            );
             hero.turn = hero.ttl;
+            g.still = max(g.still, 0.4);
             if (name === "Лай") bark(hero);
             else if (name === "Звон") sound("bell");
             else if (name === "Гью" || name === "Поклон") sound("voice", hero);
@@ -4932,11 +5249,13 @@ THE SOFTWARE.
               Math.random() < 0.64
             )
               intervene();
-            emotion(
-              hero,
-              name === "Нэру" ? "Zzz" : name === "Онегай" ? "♡" : name === "Хазукаси" ? "…" : name,
-              1.9,
-            );
+            if (solo) hero.feelTime = 0;
+            else
+              emotion(
+                hero,
+                name === "Нэру" ? "Zzz" : name === "Онегай" ? "♡" : name === "Хазукаси" ? "…" : name,
+                1.9,
+              );
           }
           g.tricks++;
           seenTricks.add(hero.id + name);
@@ -4952,7 +5271,451 @@ THE SOFTWARE.
         });
         for (const a of cast)
           a.shade = mesh(scene, new T.PlaneGeometry(3 * a.data.scale, 3.8 * a.data.scale), footShadow);
+        // Площадка всплывает только на время номера в открытой воде.
+        const floatRing = group(scene);
+        const disc = new T.CylinderGeometry(1, 1, 1, 56);
+        mesh(floatRing, disc, 0x075876, 0, -0.164, 0, 1.99, 0.246, 1.99);
+        mesh(floatRing, disc, 0xffdf87, 0, -0.051, 0, 1.99, 0.058, 1.99);
+        mesh(floatRing, disc, 0x1ea3aa, 0, -0.021, 0, 1.925, 0.041, 1.925);
+        for (let i = 0; i < 24; i++)
+          mesh(
+            floatRing,
+            new T.RingGeometry(1.66, 1.868, 4, 1, (i * TAU) / 24, TAU / 24),
+            i % 2 ? 0xffbf4a : 0xfff7da,
+            0,
+            0.004,
+            0,
+          ).rotation.x = -PI / 2;
+        for (const r of [1.51, 0.63])
+          mesh(floatRing, new T.RingGeometry(r, r + 0.026, 48), 0x78e4da, 0, 0.005, 0).rotation.x = -PI / 2;
+        merge(floatRing, new T.MeshLambertMaterial({ vertexColors: true }));
+        floatRing.visible = false;
+        const smooth01 = (x) => {
+          x = clip(x);
+          return x * x * (3 - 2 * x);
+        };
+        const acrobat = () =>
+          hero === reggie &&
+          hero.turn > 0 &&
+          reggie.data.tricks.includes(hero.act) &&
+          hero.ttl > 0 &&
+          hero.act !== "Лай" &&
+          hero.act !== "Бай-бай" &&
+          hero.span > 2;
+        const stageY = () => (hasRoof(P) ? P.y - 0.53 : max(ground(P), 0.152 + 0.034 * sin(g.time * 2)));
+        const stand = () => reggie.data.tricks.slice(0, 6).includes(reggie.act);
+        const jumpingTrick = () => ["Сальто", "Винт", "Бочка"].includes(reggie.act);
+        const ballTrick = () => ["Мячик", "Подброс", "Карусель", "Чеканка"].includes(reggie.act);
+        // Для опоры деформируем исходную сетку от плеча до запястья, затем вдоль пола.
+        // Расчёт в координатах площадки исключает скольжение при наклоне корпуса.
+        const pos3 = new V(),
+          joint3 = new V(),
+          u3 = new V(),
+          v3 = new V(),
+          n3 = new V(),
+          end3 = new V(),
+          q3 = new T.Quaternion(),
+          e3 = new T.Euler();
+        function plant(fin, s, hind, weight, depth, toe, lift, spread) {
+          const m = fin.children[0],
+            geo = m.geometry,
+            attr = geo.attributes.position;
+          if (!m.rest) {
+            m.rest = attr.array.slice();
+            m.frustumCulled = false;
+            attr.setUsage(T.DynamicDrawUsage);
+          }
+          const rig = fin.parent;
+          q3.setFromEuler(e3.set(rig.rotation.x, 0, rig.rotation.z, "YXZ"));
+          joint3.copy(fin.position).applyQuaternion(q3);
+          const ankle = -depth + 0.055 + lift;
+          end3.set(s * spread, ankle, toe);
+          q3.invert();
+          const r = m.rest;
+          for (let i = 0; i < attr.count; i++) {
+            const x = abs(r[3 * i]),
+              t = x / (hind ? 0.75 : 1.43),
+              thick = r[3 * i + 1] + 0.048 * sin(x * 2.8),
+              wide = r[3 * i + 2] + x * (hind ? 0.01 : 0.13);
+            // Гладкая кривая с горизонтальным касанием у кончика ласта.
+            const k = hind ? 0.58 : 0.72,
+              b = min(t / k, 1),
+              c = b + b * b - b * b * b;
+            const z0 = end3.z - (hind ? 0.42 : 0.49);
+            pos3.set(
+              mix(joint3.x, end3.x, t * (2 - t)),
+              mix(joint3.y, ankle, c),
+              mix(joint3.z, z0, t) + (end3.z - z0) * t ** 4,
+            );
+            u3.set(
+              0,
+              ((ankle - joint3.y) * (1 + 2 * b - 3 * b * b)) / k,
+              z0 - joint3.z + 4 * (end3.z - z0) * t ** 3,
+            ).normalize();
+            v3.set(-s, 0, 0);
+            n3.crossVectors(v3, u3).multiplyScalar(s);
+            pos3.addScaledVector(v3, wide).addScaledVector(n3, thick).applyQuaternion(q3).sub(fin.position);
+            u3.set(r[3 * i], r[3 * i + 1], r[3 * i + 2])
+              .applyQuaternion(fin.quaternion)
+              .lerp(pos3, weight);
+            attr.setXYZ(i, u3.x, u3.y, u3.z);
+          }
+          fin.rotation.set(0, 0, 0);
+          attr.needsUpdate = true;
+          geo.computeVertexNormals();
+          m.flex = true;
+        }
+        function resetFins() {
+          for (const limb of [...reggie.flippers, ...reggie.feet]) {
+            const m = limb.children[0];
+            if (m.flex) {
+              const g = m.geometry;
+              g.attributes.position.array.set(m.rest);
+              g.attributes.position.needsUpdate = true;
+              g.computeVertexNormals();
+              m.flex = false;
+            }
+          }
+        }
+        function numberPose(a) {
+          const r = a.rig,
+            name = a.act,
+            time = a.span - a.ttl,
+            t = time / a.span;
+          const f = smooth01(time / 0.69) * smooth01(a.ttl / 0.66),
+            v = clip((time - 0.72) / (a.span - 1.44));
+          const turn = TAU * v,
+            step = turn * 4,
+            bob = sin(step),
+            sway = sin(turn * 2),
+            groundY = stageY();
+          const rear = ["На задних", "Пируэт", "Танго"].includes(name);
+          const high = stand(),
+            acro = jumpingTrick(),
+            balloon = ballTrick();
+          const one = name === "На одном",
+            walk = name === "На задних",
+            claps = name === "Хлопки";
+          const pitch0 = r.rotation.x,
+            head = a.head;
+          let y = 0.515,
+            x = 0,
+            z = 0,
+            pitch = 0,
+            yaw = 0,
+            roll = 0.026 * sway,
+            neck = 0,
+            look = 0,
+            nod = 0,
+            swing = 0;
+          let finY = 0.2,
+            finZ = -0.31,
+            finX = -0.24,
+            spread = 0.66;
+          const beat = smooth01(v) * TAU;
+          if (high) {
+            if (rear) {
+              neck = 0.74;
+              pitch = -1.34 + 0.033 * cos(step * 2);
+              y = 1.62 + 0.063 * abs(bob);
+              roll = 0.079 * bob;
+              nod = -0.12 + 0.055 * sin(step * 2);
+              finZ = -0.08;
+              finY = 0.14;
+              finX = -1.15;
+              if (walk) {
+                // Восемь шагов по замкнутому овалу, разворот по касательной.
+                const a1 = turn + 0.4;
+                x = 0.93 * (sin(a1) - sin(0.4));
+                z = 0.59 * (cos(0.4) - cos(a1));
+                yaw = atan2(0.937 * cos(a1), 0.59 * sin(a1));
+                swing = 0.48 * bob;
+                finZ = -0.44;
+              } else if (name === "Пируэт") {
+                yaw = beat * 2;
+                finZ = 0.15 * cos(beat);
+                finY = 0.11;
+                look = 0.38 * sin(beat * 2);
+                roll = 0.14 * sin(beat);
+              } else {
+                yaw = 0.61 * sway;
+                roll = 0.245 * bob;
+                finZ = 0.14 + 0.33 * sway;
+                swing = 0.7 * cos(step);
+                x = 0.42 * bob;
+                y += 0.145 * abs(sway);
+                pitch += 0.13 * sway;
+                look = -0.32 * sway;
+              }
+            } else {
+              pitch = 1.365 + 0.063 * cos(turn * 2);
+              y = 1.413 + 0.056 * sway;
+              roll = (one ? -0.21 : 0.088) + 0.057 * sway;
+              nod = -0.045 + 0.079 * sin(turn * 3);
+              look = 0.3 * sway;
+              yaw = one ? -0.54 + 0.18 * sway : -0.17 + 0.135 * sin(turn);
+              spread = one ? 0.058 : 0.656;
+              finY = 0.08;
+              finZ = 0.26 + 0.18 * sway;
+            }
+          } else if (acro) {
+            const fly = clip((t - 0.22) / 0.58),
+              arc = 4 * fly * (1 - fly),
+              spin = smooth01(fly);
+            const crouch = Math.max(0, 1 - abs(t - 0.2) * 10) + Math.max(0, 1 - abs(t - 0.825) * 12);
+            y += 2.22 * arc - 0.12 * crouch;
+            neck = 0.51 * arc;
+            finY = 0.28 + 1.04 * arc;
+            finZ = -0.35 + 0.36 * arc;
+            if (name === "Сальто") {
+              pitch = -TAU * spin;
+              yaw = 0.94;
+              nod = 0.52 * arc;
+            }
+            if (name === "Винт") {
+              yaw = TAU * 2 * spin;
+              pitch = -1.01 * arc;
+              finY = 0.26;
+              finZ += 0.41 * arc;
+            }
+            if (name === "Бочка") {
+              roll = TAU * spin;
+              pitch = 0.28 * arc;
+              finY = 0.09;
+              finZ += 0.08 * arc;
+            }
+            if (fly >= 1 && !a.landed) {
+              a.landed = true;
+              sound("clap");
+              if (!beach(a)) emit(drops, P, 12, 1.05);
+            }
+          } else if (balloon) {
+            nod = -1.26 + 0.079 * sway;
+            roll = 0.085 * sway;
+            finZ = -0.16 + 0.152 * sin(step);
+            if (name === "Карусель") {
+              yaw = beat * 2;
+              finY = -0.08;
+              finZ = 0.08;
+            }
+            if (name !== "Карусель") yaw = 0.9 + 0.14 * sin(turn);
+            if (name === "Подброс") {
+              nod += 0.32 * cos(2 * turn);
+              pitch = 0.114 * cos(2 * turn);
+              y += 0.133 * abs(sway);
+            }
+            if (name === "Чеканка") {
+              look = 0.28 * bob;
+              roll = 0.16 * bob;
+              nod += 0.184 * cos(step);
+              finZ = 0.26 * bob;
+            }
+          } else if (claps) {
+            pitch = -0.39;
+            finX = -0.74;
+            finZ = 0.093;
+            finY = -1.78 + 0.74 * abs(sin(turn * 2.5));
+            y += 0.19;
+            nod = -0.18 + 0.1 * sway;
+          } else if (name === "Самолёт") {
+            pitch = -0.34;
+            neck = 0.65;
+            roll = 0.435 * sway;
+            y += 0.65 + 0.26 * sin(turn * 3);
+            finZ = 0.21;
+            finY = -0.05;
+            look = -0.52 * sway;
+          } else if (name === "Ку-ку") {
+            finY = -1.08;
+            finZ = 0.92 * abs(sway);
+            finX = -1.18;
+            nod = 0.21;
+            look = 0.154 * sin(turn * 3);
+          }
+          const zSpin = acro && name === "Бочка",
+            xSpin = acro && name === "Сальто",
+            ySpin = name === "Винт" || name === "Пируэт" || name === "Карусель";
+          a.bend(mix(a.extension, neck, f), time * 5, 0.115 * f, sin(time * 3));
+          r.position.set(x * f, f * (groundY - P.y + y), z * f);
+          r.rotation.set(
+            xSpin ? pitch + pitch0 * (1 - f) : mix(pitch0, pitch, f),
+            ySpin ? yaw : yaw * f,
+            zSpin ? roll : roll * f,
+            "YXZ",
+          );
+          head.rotation.set(
+            mix(head.rotation.x, nod - (xSpin ? 0 : pitch), f),
+            mix(head.rotation.y, look, f),
+            -0.48 * f * (zSpin ? 0 : roll),
+          );
+          a.jaw.rotation.x += f * (0.07 + 0.12 * abs(bob));
+          for (let i = 0; i < 2; i++) {
+            const s = i ? 1 : -1,
+              fin = a.flippers[i],
+              foot = a.feet[i];
+            fin.rotation.set(
+              mix(fin.rotation.x, finX, f),
+              mix(fin.rotation.y, s * finY + swing, f),
+              mix(fin.rotation.z, s * finZ, f),
+              "YZX",
+            );
+            foot.rotation.set(
+              f * 0.13 * sway,
+              mix(foot.rotation.y, s * (1.26 + 0.15 * sin(step)), f),
+              s * 0.09 * f,
+              "YZX",
+            );
+            if (high && !rear) {
+              if (!one || !i) {
+                fin.position.x -= s * 0.113 * f;
+                plant(fin, s, false, f, y, 0.544, 0, spread);
+              }
+              foot.rotation.y += f * (name === "Ножницы" ? 0.73 * sway - s * 0.358 : -0.13 * s);
+              foot.rotation.z += f * (name === "Ножницы" ? 0.79 * sway : 0.14 * bob);
+            }
+            if (high && rear) {
+              const stride = walk ? 0.296 : name === "Танго" ? 0.174 : 0.018;
+              plant(
+                foot,
+                s,
+                true,
+                f,
+                y,
+                0.175 - s * stride * cos(step),
+                abs(stride) * max(0, s * bob),
+                0.244,
+              );
+            }
+            if (name === "Ку-ку") {
+              const hide = smooth01((abs(sway) - 0.2) * 1.55) * f;
+              fin.position.set(s * (0.345 + 0.19 * hide), -0.105 + 0.34 * hide, 0.25 + 0.64 * hide);
+              fin.rotation.set(
+                mix(fin.rotation.x, -1.47, hide),
+                mix(fin.rotation.y, -s * 2.4, hide),
+                mix(fin.rotation.z, s * 1.11, hide),
+                "YZX",
+              );
+              a.eyes[i].scale.y *= 1 - 0.91 * hide;
+            }
+          }
+          if (balloon) {
+            toy.visible = true;
+            toy.scale.setScalar(f);
+            const rounds = name === "Подброс" ? 2 : name === "Чеканка" ? 4 : 0,
+              k = (v * rounds) % 1;
+            const air = 4 * k * (1 - k);
+            toy.position.set(0, 0.012, 0.715);
+            head.localToWorld(toy.position);
+            toy.position.y += 0.282 * f + air * (rounds === 2 ? 1.31 : 0.54);
+            toy.rotation.set(time * 2 + turn, turn * 3, time);
+            if (rounds && Math.floor(v * rounds) > a.hits) {
+              a.hits++;
+              noteTone(495 + 70 * a.hits);
+            }
+          }
+          if (ground(a.p) < 0.115 && !hasRoof(P)) {
+            floatRing.visible = true;
+            floatRing.position.set(P.x, groundY - (1 - f) * 0.6, P.z);
+            floatRing.scale.setScalar(0.15 + 0.85 * f);
+          }
+          a.shade.visible = true;
+          a.shade.position.set(P.x + x * f, groundY + 0.014 - (1 - f) * 0.6, P.z + z * f);
+          a.shade.rotation.set(-PI / 2, 0, a.root.rotation.y + yaw);
+          a.shade.scale.setScalar(f * (high ? 0.6 : 1) * (acro ? 1 - 0.19 * y : 1));
+        }
+        // Инерция шеи, взмах с запаздыванием кончика и асимметричное дыхание.
+        function locomotion(a, dt, land, power, menu) {
+          const id = a.id,
+            reg = !id,
+            wal = id === 1,
+            pup = id === 4,
+            t = g.time,
+            v = a.phase;
+          const moving = menu ? 0 : power;
+          const r = a.rig,
+            h = a.head;
+          const phase = v - 0.23 * id,
+            breath = sin(t * [2.1, 1.47, 2.25, 1.87, 3.04][id] + id);
+          const gaze = sin(t * 0.88 + id) * cos(t * 1.47 + id * 2);
+          const still = 1 - moving;
+          const weight = [0.96, 0.48, 0.81, 0.68, 1.2][id];
+          a.beard.rotation.x = 0.022 * breath + 0.041 * moving * sin(phase - 0.54) + a.jaw.rotation.x * 0.083;
+          a.beard.rotation.y = 0.028 * cos(phase + 0.3);
+          h.rotation.y += weight * still * 0.178 * gaze;
+          h.rotation.z += weight * (0.083 * still * breath - 0.058 * moving * cos(phase - 0.65));
+          h.rotation.x += weight * (0.044 * breath - 0.096 * moving * sin(phase - 0.34));
+          r.position.y += 0.018 * breath * still;
+          if (!reg) {
+            a.neck.position.y += 0.026 * breath + 0.051 * moving * sin(phase - 0.83);
+            a.neck.rotation.x += 0.064 * breath + 0.135 * moving * cos(phase - 0.21);
+            h.rotation.x -= 0.052 * breath + 0.102 * moving * cos(phase - 0.21);
+            a.body.scale.y += 0.011 * breath;
+          }
+          for (let i = 0; i < 2; i++) {
+            const s = i ? 1 : -1;
+            const k = a.eyes[i],
+              fin = a.flippers[i],
+              tail = a.feet[i];
+            const blink = clip(abs(((t + 0.81 * id) % 7.93) - 4.49) * 13, 0.065, 1);
+            k.scale.y *= blink;
+            if (!reg) {
+              a.brows[i].position.y =
+                0.24 +
+                0.017 * breath +
+                0.014 * s * gaze +
+                0.039 * (a.fright > 0 ? 1 : 0) +
+                0.021 * (a.vocal > 0 ? 1 : 0);
+              a.brows[i].rotation.z += 0.11 * gaze + 0.076 * s * breath;
+            }
+            if (land && moving > 0.035) {
+              const q = phase + (i ? 0 : PI);
+              if (reg || wal) {
+                // Поочерёдный вынос опорных ластов.
+                const step = sin(q),
+                  lift = max(0, cos(q));
+                fin.rotation.set(
+                  -0.25 - 0.51 * lift,
+                  s * (-0.11 + 0.54 * step),
+                  s * (-0.365 + 0.235 * lift),
+                  "YZX",
+                );
+                fin.position.z += 0.16 * step;
+                fin.position.y += 0.087 * lift;
+                tail.rotation.y = s * (reg ? 0.6 : 0.12) + 0.41 * sin(phase + 0.5);
+                tail.rotation.x = -0.46 - 0.25 * cos(q);
+                tail.position.z -= 0.112 * step;
+              } else {
+                const pull = sin(phase);
+                fin.rotation.set(-0.49, s * (-0.19 + 0.84 * pull), s * (-0.67 + 0.23 * cos(phase)), "YZX");
+                fin.position.z += 0.14 * pull;
+                tail.rotation.x = -0.25 + 0.36 * sin(phase - 0.87);
+                tail.rotation.y = s * (0.32 + 0.21 * cos(phase));
+              }
+            } else if (!menu) {
+              fin.rotation.x += 0.19 * moving * sin(phase + 0.5) + s * 0.041 * breath;
+              fin.rotation.y += s * moving * (0.13 * sin(phase * 2) + 0.08 * weight);
+              fin.rotation.z += 0.091 * still * breath * s;
+              tail.rotation.y += moving * (reg ? 0.18 : 0.39) * sin(phase - 1.32) + s * 0.073 * breath;
+              tail.rotation.x += moving * (0.29 * sin(phase - 0.98) + s * 0.18 * cos(phase));
+              tail.rotation.z += s * 0.14 * moving * sin(phase - 0.86);
+              if (reg) tail.position.x += 0.101 * moving * cos(phase + 0.56);
+            }
+          }
+          if (land) {
+            r.position.y +=
+              moving * (reg || wal ? 0.074 * abs(sin(phase)) : (pup ? 0.159 : 0.104) * (1 + sin(phase)));
+            r.rotation.x += moving * (reg || wal ? 0.065 : 0.174) * sin(phase - 0.13);
+            r.rotation.z += moving * (wal ? 0.145 : 0.086) * cos(phase);
+          } else if (!menu) {
+            r.rotation.z += weight * 0.089 * moving * cos(phase - 0.34);
+            r.rotation.y += weight * 0.052 * moving * sin(phase - 0.2);
+          }
+        }
+
         function poseCast(dt, menu) {
+          floatRing.visible = false;
+          resetFins();
+          reggie.shade.scale.setScalar(1);
           for (const a of cast) {
             const main = a === hero,
               reg = a === reggie,
@@ -4972,6 +5735,15 @@ THE SOFTWARE.
               power = main ? g.power : a.power;
             a.rig.position.set(0, 0, 0);
             a.rig.scale.setScalar(1);
+            a.rig.rotation.set(0, 0, 0, "XYZ");
+            for (const [i, k] of a.feet.entries()) {
+              k.position.set(
+                (i ? 1 : -1) * (reg ? 0.13 : 0.089),
+                reg ? -0.015 : 0,
+                reg ? -1.23 : a === wayne ? -1.29 : -1,
+              );
+              k.rotation.set(0, 0, 0, "XYZ");
+            }
             for (const [i, f] of a.flippers.entries())
               f.position.set(
                 (i ? 1 : -1) * (reg ? 0.345 : a === wayne ? 0.65 : 0.51),
@@ -4979,6 +5751,7 @@ THE SOFTWARE.
                 reg ? 0.25 : 0.43,
               );
             a.pose(t, dt, menu ? 0 : power, swim, menu && reg, main ? g.cheer : a.joy, main ? g.bank : 0);
+            locomotion(a, dt, land, power, menu);
             if (a.neck) a.head.scale.setScalar(a === wayne ? 1.245 : a === tsuki ? 1.1 : 1);
             if (menu) {
               if (g.mode === "result" && a === tsuki) {
@@ -4992,24 +5765,13 @@ THE SOFTWARE.
               continue;
             }
             if (a.turn > 0 && !inScene(a) && a === hero && g.still > 0.1)
-              a.root.rotation.y = rotateTo(a.root.rotation.y, g.yaw, ease(12, dt));
+              a.root.rotation.y = rotateTo(a.root.rotation.y, acrobat() ? a.front : g.yaw, ease(12, dt));
             if (a.jump > 0) a.rig.rotation.x = -(a.jump - 0.61) * 1.12;
             if (a.small > 0) {
               a.rig.scale.set(0.59, 0.65, 0.82);
               a.rig.position.y -= land ? 0.18 : 0;
             }
-            if (land && power > 0.05) {
-              const cycle = sin(t * 10);
-              a.rig.position.y = 0.08 * power * abs(cycle);
-              for (let i = 0; i < 2; i++) {
-                const s = i ? 1 : -1;
-                a.flippers[i].rotation.z = -s * (reg ? 0.32 : 0.65);
-                a.flippers[i].rotation.y = s * 0.12 + 0.51 * cycle * power;
-                a.feet[i].rotation.y = reg ? s * 0.52 - 0.43 * cycle * power : -s * 0.29;
-                a.feet[i].rotation.x = reg ? -0.54 + 0.28 * s * cycle * power : -0.16;
-              }
-              if (!reg) a.rig.rotation.x += 0.19 * cycle * power;
-            }
+
             const ajoy = main ? g.cheer : a.joy;
             if (ajoy > 0.06) {
               a.rig.position.y += 0.13 * sin(ajoy * PI);
@@ -5023,10 +5785,29 @@ THE SOFTWARE.
               for (const e of a.eyes) e.scale.y *= 1.24;
             }
             if (!a.ttl) continue;
+            if (main && reg && acrobat()) {
+              numberPose(a);
+              continue;
+            }
             const u = 1 - a.ttl / a.span,
-              f = clip(min(u * 7, (1 - u) * 5)),
+              f = smooth01(min(u * 6.25, (1 - u) * 4.4)),
               beat = sin(u * PI * 5),
               name = a.act;
+            // У каждого артиста свой темп. Подготовка, основная поза и расслабление.
+            const pulse = sin(PI * u * [4, 3, 5, 4, 7][a.id]),
+              delay = sin(PI * clip((u - 0.14) / 0.86));
+            if (!reg && a.turn > 0) {
+              const strength = a === wayne ? 0.65 : a === tsuki ? 1.25 : 1;
+              a.rig.rotation.y += f * 0.127 * strength * pulse;
+              a.rig.rotation.z += 0.055 * strength * f * sin(u * TAU);
+              a.head.rotation.z -= 0.096 * strength * f * pulse;
+              a.head.rotation.x += strength * (0.163 * sin(PI * clip(u * 6)) - 0.047 * f * delay);
+              a.jaw.rotation.x += 0.18 * max(0, pulse) * f;
+              for (let i = 0; i < 2; i++) {
+                a.feet[i].rotation.x += 0.205 * delay * sin(u * TAU * 2 + i * 0.5);
+                a.brows[i].position.y += 0.031 * delay;
+              }
+            }
             function tilt(ang) {
               a.head.rotation.x += ang * f;
             }
@@ -5044,7 +5825,7 @@ THE SOFTWARE.
             }
             switch (name) {
               case "Гью":
-                a.neck.scale.z = 1 - 0.57 * f;
+                a.neck.scale.z = 1 - (0.54 + 0.052 * pulse) * f;
                 a.head.scale.z /= a.neck.scale.z;
                 a.neck.position.y -= f * 0.13;
                 tilt(-0.76);
@@ -5053,24 +5834,26 @@ THE SOFTWARE.
                 fins(-0.39, 0.79, 0.28);
                 break;
               case "Нобите": {
-                const stretch = 1 + 1.64 * f;
+                const stretch = 1 + (1.54 + 0.17 * pulse) * f;
                 a.neck.scale.z = stretch;
                 a.head.scale.z /= stretch;
-                a.neck.rotation.x += f * (a.turn > 0 && a.span < 2 ? 0.54 : -0.26);
+                a.neck.rotation.x += f * (a.turn > 0 && a.span < 2 ? 0.54 : -0.26) + 0.076 * pulse * f;
                 tilt(-0.24);
                 a.jaw.rotation.x += 0.4 * f;
                 fins(-0.31, 0.21, 0.5);
                 break;
               }
               case "Акушу":
-                fins(0.35 + 0.16 * beat, -1.13, -0.47, true);
+                fins(0.35 + 0.2 * pulse, -1.13, -0.47 + 0.18 * beat, true);
+                a.rig.rotation.y += 0.3 * f;
                 a.flippers[0].position.z += 0.47 * f;
                 tilt(0.115);
                 break;
               case "Хикоки":
-                fins(0.15, -0.12, 0.08);
+                fins(0.15 + 0.095 * pulse, -0.12, 0.08);
                 a.rig.rotation.z += 0.44 * f * beat;
-                a.rig.position.y += 0.26 * f;
+                a.head.rotation.z -= 0.21 * f * beat;
+                a.rig.position.y += (0.24 + 0.08 * pulse) * f;
                 break;
               case "Хазукаси":
                 tilt(0.28);
@@ -5080,7 +5863,7 @@ THE SOFTWARE.
                 for (let e of a.eyes) e.scale.y *= 1 - 0.89 * f;
                 break;
               case "Бай-бай":
-                fins(1.16 + 0.38 * sin(t * 8), -0.24, -1.2, true);
+                fins(1.16 + 0.38 * sin(PI * u * (a === tsuki ? 13 : 9)), -0.24 + 0.14 * pulse, -1.2, true);
                 a.head.rotation.z -= 0.21 * f;
                 a.flippers[0].position.y += 0.21 * f;
                 break;
@@ -5103,6 +5886,7 @@ THE SOFTWARE.
                 break;
               case "Кивок":
                 a.head.rotation.x += 0.39 * f * sin(u * PI * 7);
+                a.neck.rotation.x += 0.116 * f * sin(u * PI * 7 - 0.53);
                 break;
               case "Мячик": {
                 tilt(-1.05);
@@ -5116,7 +5900,9 @@ THE SOFTWARE.
                 break;
               }
               case "Хлопки":
-                fins(0.16, -1.82 - 0.46 * beat, -0.75);
+                fins(0.16 + 0.13 * beat, -1.82 - 0.46 * beat, -0.75);
+                a.rig.position.y += 0.08 * f * abs(beat);
+                tilt(-0.11 + 0.13 * beat);
                 a.flippers.forEach((fin) => (fin.position.x *= 1 - 0.56 * f));
                 if (cos(t * 10) > 0.83 && a.p.y < 0) emit(bubbles, a.p, 1);
                 break;
@@ -5128,6 +5914,11 @@ THE SOFTWARE.
                 tilt(0.26);
                 if (name === "Прорубь") fins(0.51 * sin(t * 19), -0.98, 0.51);
                 if (name === "Усы") a.head.rotation.y = 0.38 * sin(t * 8);
+                if (name === "Поклон") {
+                  a.rig.position.y += 0.12 * f;
+                  fins(-0.49, 0.42, 0.18);
+                  a.neck.rotation.x += 0.14 * delay;
+                }
                 break;
               case "Каприз":
                 a.head.rotation.y += 1.08 * f;
@@ -5286,7 +6077,7 @@ THE SOFTWARE.
           }
           if (wantsMove) hero.nap = g.elapsed + 8;
           g.still = wantsMove ? 0 : g.still + dt;
-          const atSurface = g.still > 0.34 || g.surface || keys.ShiftLeft || keys.ShiftRight;
+          const atSurface = acrobat() || g.still > 0.34 || g.surface || keys.ShiftLeft || keys.ShiftRight;
           let goalY = heightAt(
             hero,
             P,
@@ -5598,13 +6389,25 @@ THE SOFTWARE.
         function cameraPlay(dt, snap = false) {
           const { pitch, yaw } = g;
           const display = hero.turn > 0 && hero.span > 2 && g.still > 0.13;
-          const radius = scenePair
+          const performanceView = display && acrobat();
+          const radius = performanceView
             ? portrait
-              ? max(8.71, ((scenePair.type === "double" ? 3.31 : 4.85) * height) / width)
-              : 7.45
-            : display
-              ? (portrait ? 5.51 : 4.95) * hero.data.scale
-              : (portrait ? 6.51 : 5.69) * (hero === wayne ? 1.18 : hero === tsuki ? 0.83 : 1);
+              ? max(6.56, ((hero.act === "На задних" ? 4.13 : 3.75) * height) / width)
+              : jumpingTrick()
+                ? 7.25
+                : hero.act === "Подброс"
+                  ? 6.98
+                  : stand()
+                    ? 6.53
+                    : 5.84
+            : scenePair
+              ? portrait
+                ? max(8.71, ((scenePair.type === "double" ? 3.31 : 4.85) * height) / width)
+                : 7.45
+              : display
+                ? (portrait ? max(5.51, ((hero === reggie ? 3.44 : 3.12) * height) / width) : 4.95) *
+                  hero.data.scale
+                : (portrait ? 6.51 : 5.69) * (hero === wayne ? 1.18 : hero === tsuki ? 0.83 : 1);
           const x = sin(yaw),
             z = cos(yaw);
           eye.set(
@@ -5618,6 +6421,30 @@ THE SOFTWARE.
             const cy = (scenePair.a.p.y + scenePair.b.p.y) * 0.5 + 0.32;
             eye.set(center.x + x * radius, cy + 1.6, center.z + z * radius);
             aim.set(center.x, cy, center.z);
+          } else if (performanceView) {
+            const h =
+              stageY() +
+              (jumpingTrick()
+                ? 1.95
+                : hero.act === "Подброс"
+                  ? 2.06
+                  : stand()
+                    ? 1.59
+                    : ballTrick()
+                      ? 1.33
+                      : 1.04);
+            eye.set(P.x + x * radius, h + 1.04, P.z + z * radius);
+            aim.set(P.x, h, P.z);
+            if (hero.act === "На задних") {
+              const v = clip((hero.span - hero.ttl - 0.72) / (hero.span - 1.44)),
+                a1 = v * TAU + 0.4;
+              const fx = 0.93 * (sin(a1) - sin(0.4)),
+                fz = 0.59 * (cos(0.4) - cos(a1)),
+                q = hero.front;
+              const amp = portrait ? 0.91 : 0.38;
+              aim.x += amp * (fx * cos(q) + fz * sin(q));
+              aim.z += amp * (fz * cos(q) - fx * sin(q));
+            }
           } else if (display) {
             eye.set(P.x + x * radius, P.y + 1.13, P.z + z * radius);
             aim.set(P.x, P.y + 0.47 * hero.data.scale, P.z);
@@ -5946,17 +6773,30 @@ THE SOFTWARE.
           clearControls();
           hudNext = 0;
         }
+        let pageNum = 0;
+        function changePage(k) {
+          pageNum = (pageNum + k + 3) % 3;
+          drawWheel();
+        }
         function openWheel() {
           menuOn("wheel");
           if (!overlay) return;
+          pageNum = 0;
+          drawWheel();
+        }
+        function drawWheel() {
+          const pages = hero === reggie;
+          $("wheel").classList.toggle("paged", pages);
+          show($("pager"), pages);
+          text($("part"), pageNum + 1 + " / 3");
           const target = $("spokes"),
-            list = hero.data.tricks;
+            list = pages ? hero.data.tricks.slice(pageNum * 6, pageNum * 6 + 6) : hero.data.tricks;
           $("wheelFace").getContext("2d").drawImage(hero.canvas, 0, 0);
-          text($("wheelName"), hero.data.name);
+          text($("wheelName"), pages ? ["Баланс", "Арена", "Мяч и голос"][pageNum] : hero.data.name);
           target.replaceChildren();
           list.forEach((name, i) => {
             let a = (TAU * i) / list.length,
-              r = list.length > 6 ? 42 : 36;
+              r = list.length > 6 ? 42 : list.length === 6 ? 39 : 36;
             const b = document.createElement("button");
             b.style.left = 50 + sin(a) * r + "%";
             b.style.top = 50 - cos(a) * r + "%";
@@ -5970,6 +6810,8 @@ THE SOFTWARE.
             target.append(b);
           });
         }
+        $("prevSet").onclick = () => changePage(-1);
+        $("nextSet").onclick = () => changePage(1);
         function openFriends(friend) {
           menuOn("friends");
           if (!overlay) return;
@@ -6089,7 +6931,9 @@ THE SOFTWARE.
           if (overlay) {
             e.preventDefault();
             if (e.repeat) return true;
-            if (code === "Escape" || code === "KeyR" || code === "KeyF") menuOff();
+            if (overlay === "wheel" && hero === reggie && (code === "ArrowLeft" || code === "ArrowRight"))
+              changePage(code === "ArrowLeft" ? -1 : 1);
+            else if (code === "Escape" || code === "KeyR" || code === "KeyF") menuOff();
             else if (code.startsWith("Digit")) {
               const idx = (Number(code.slice(-1)) + 9) % 10;
               if (overlay === "wheel") $("spokes").children[idx]?.click();
@@ -6138,8 +6982,30 @@ THE SOFTWARE.
           el.style.left = clip(x, 35, width - 35) + "px";
           el.style.top = (el === a.mark && width > 620 && abs(x - width / 2) < 164 ? max(140, y) : y) + "px";
         }
+        $("endShow").onclick = () => {
+          if (acrobat()) {
+            hero.turn = hero.ttl = 0;
+            hero.act = "";
+            hero.juggle = false;
+            hudNext = 0;
+          }
+        };
         function partyHud() {
           const pick = nearby();
+          const solo = acrobat() && g.mode === "play";
+          $("hud").classList.toggle("showtime", solo);
+          if (solo) {
+            const label =
+              hero.act === "Стойка"
+                ? "Стойка на передних"
+                : hero.act === "На задних"
+                  ? "Шаги на задних"
+                  : hero.act === "На одном"
+                    ? "На одном ласте"
+                    : hero.act;
+            text($("caption"), label);
+            $("lineTime").style.transform = "scaleX(" + hero.ttl / hero.span + ")";
+          }
           for (let a of cast) {
             a.btn.classList.toggle("chosen", a === hero);
             a.btn.classList.toggle("locked", !a.joined);
