@@ -1746,6 +1746,171 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           padding: 3px 9px;
         }
       }
+      #hud.match > :not(#matchUI) {
+        display: none !important;
+      }
+      #matchUI {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #rallyCard,
+      #passButton,
+      #stopRally {
+        background: linear-gradient(#07506aef, #002f46ed);
+        border-radius: 40px;
+        box-shadow:
+          inset 0 0 0 2px #a6ffff55,
+          0 5px 15px #00253932;
+        color: white;
+        position: absolute;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: center;
+      }
+      #rallyCard {
+        padding: 6px 11px;
+        left: 50%;
+        transform: translateX(-50%);
+        top: var(--top);
+        font-size: 14px;
+        white-space: nowrap;
+        text-align: center;
+      }
+      #rallyCard canvas {
+        width: 42px;
+        height: 42px;
+        border: 2px solid #fff9;
+        border-radius: 50%;
+      }
+      #passList {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 5px;
+      }
+      #passList i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #052332;
+        box-shadow: 0 0 0 1px #9cd7ea80;
+      }
+      #passList .next {
+        background: #fff;
+      }
+      #passList .gold {
+        background: #ffdb54;
+        box-shadow: 0 0 7px 1px #ffbd35ad;
+      }
+      #passList .auto {
+        background: #4a91a5;
+      }
+      #passButton {
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: var(--bottom);
+        padding: 11px 22px 16px;
+        font-size: 15px;
+        flex-direction: column;
+        gap: 11px;
+        min-width: 264px;
+        white-space: nowrap;
+      }
+      #passButton.ready {
+        background: #ffe079;
+        color: #053149;
+        box-shadow:
+          inset 0 0 0 2px #fff7bc,
+          0 4px 0 #e4912e;
+      }
+      #passButton.done {
+        background: #00344bea;
+        color: #ffdf7a;
+        padding: 14px 20px;
+      }
+      #passButton.done #beatTrack {
+        display: none;
+      }
+      #beatTrack {
+        width: 100%;
+        height: 9px;
+        position: relative;
+        background: #011c2da8;
+        border-radius: 12px;
+        box-shadow: 0 0 0 1px #b5f5ff6e;
+      }
+      #beatTrack i {
+        position: absolute;
+        inset: 0 0 0 52.5%;
+        background: #1bdd9b;
+        border-radius: 15px;
+      }
+      #beatTrack i:after {
+        content: "";
+        position: absolute;
+        inset: 0 28%;
+        background: #a2ffd9;
+        border-radius: inherit;
+      }
+      #beatDot {
+        position: absolute;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        height: 19px;
+        width: 19px;
+        border-radius: 50%;
+        border: 2px solid white;
+        box-shadow: 0 2px 5px #002c47a9;
+        background: conic-gradient(#ff734b 25%, white 25% 43%, #23a6e9 43% 68%, white 68% 80%, #ffbd24 80%);
+      }
+      #stopRally {
+        top: var(--top);
+        left: var(--pad);
+        height: 42px;
+        width: 42px;
+        font-size: 24px;
+      }
+      @media (max-width: 680px) {
+        #rallyCard {
+          top: calc(var(--top) + 50px);
+          font-size: 12px;
+        }
+        #rallyCard canvas {
+          height: 35px;
+          width: 35px;
+        }
+      }
+      @media (max-height: 475px) {
+        #rallyCard {
+          top: 7px;
+          font-size: 11px;
+          padding: 4px 9px;
+        }
+        #rallyCard canvas {
+          height: 30px;
+          width: 30px;
+        }
+        #passList i {
+          height: 7px;
+          width: 7px;
+        }
+        #passButton {
+          bottom: 8px;
+          padding: 7px 22px 11px;
+          gap: 7px;
+          font-size: 12px;
+          min-width: 219px;
+        }
+        #beatTrack {
+          height: 6px;
+        }
+        #beatDot {
+          width: 14px;
+          height: 14px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1835,6 +2000,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </footer>
     </div>
     <div class="layer" id="hud" hidden>
+      <div id="matchUI" hidden>
+        <section id="rallyCard">
+          <canvas id="partner0" width="112" height="112"></canvas>
+          <div>
+            <strong id="partners"></strong>
+            <div id="passList"></div>
+          </div>
+          <canvas id="partner1" width="112" height="112"></canvas>
+        </section>
+        <button id="stopRally" aria-label="Завершить игру в мяч">×</button>
+        <button id="passButton">
+          <span id="passText"></span>
+          <span id="beatTrack"><i></i><b id="beatDot"></b></span>
+        </button>
+      </div>
       <div id="tags" class="layer"></div>
       <div id="roster" aria-label="Команда"></div>
       <div id="info" hidden></div>
@@ -4162,12 +4342,598 @@ THE SOFTWARE.
           obj.position.set(5 * sin(i * 3.6), -2, -23 - i * 9.5);
           stingers.push({ obj, p: obj.position, base: obj.position.clone(), kick: new V() });
         }
-        const ballMat = new T.MeshPhongMaterial({ color: 0xff7c4d });
-        const toy = group(scene);
-        ball(toy, ballMat, 0, 0, 0, 0.28, 0.28, 0.28);
-        for (let j = 0; j < 3; j++)
-          mesh(toy, new T.SphereGeometry(0.284, 9, 13, (j * TAU) / 3, 0.97), j % 2 ? 0x24ccda : 0xffef93);
-        toy.visible = false;
+        // Мяч с отдельными панелями винила. Тень и вращение не зависят от позы животного.
+        const BALL_R = 0.328,
+          gravity = 9.81;
+        const toy = group(scene),
+          vinyl = group(toy),
+          ballPaint = picture((ctx, n) => {
+            const colors = [
+              "#ff6139",
+              "#fff8df",
+              "#0dbac9",
+              "#ffcd36",
+              "#fff8df",
+              "#fd5446",
+              "#fff9ec",
+              "#118bd1",
+            ];
+            for (let i = 0; i < 8; i++) {
+              const w = n / 8;
+              const grad = ctx.createLinearGradient(i * w, 0, (i + 1) * w, 0);
+              grad.addColorStop(0, "#0002");
+              grad.addColorStop(0.15, "#fff0");
+              grad.addColorStop(0.82, "#fff0");
+              grad.addColorStop(1, "#0002");
+              ctx.fillStyle = colors[i];
+              ctx.fillRect(i * w, 0, w, n);
+              ctx.fillStyle = grad;
+              ctx.fillRect(i * w, 0, w, n);
+            }
+            for (const y of [0, n]) {
+              ctx.fillStyle = "#fff7d7";
+              ctx.fillRect(0, y - 27, n, 54);
+              ctx.fillStyle = "#ff663e";
+              ctx.fillRect(0, y - 19, n, 38);
+            }
+          }, 512);
+        const vinylGeo = new T.SphereGeometry(BALL_R, 64, 32);
+        for (let i = 0; i < vinylGeo.attributes.position.count; i++) {
+          const at = vinylGeo.attributes.position,
+            h = new V().fromBufferAttribute(at, i);
+          h.multiplyScalar(
+            1 - 0.017 * (0.5 + 0.5 * cos(8 * atan2(h.x, h.z))) ** 3 * (1 - (h.y / BALL_R) ** 2),
+          );
+          at.setXYZ(i, h.x, h.y, h.z);
+        }
+        vinylGeo.computeVertexNormals();
+        mesh(vinyl, vinylGeo, new T.MeshPhongMaterial({ map: ballPaint, shininess: 55, specular: 0x767677 }));
+        const ballShade = mesh(
+          scene,
+          new T.PlaneGeometry(1, 1),
+          new T.MeshBasicMaterial({ color: 0x07314a, map: glowMap, transparent: true, depthWrite: false }),
+        );
+        ballShade.rotation.x = -PI / 2;
+        toy.visible = ballShade.visible = false;
+        let loose = null;
+        const nosePoints = [
+          [0.012, 0.73],
+          [0.029, 0.611],
+          [0.013, 0.552],
+          [0.013, 0.552],
+          [0.013, 0.552],
+        ];
+        const gameNow = () => (scenePair?.type === "game" ? scenePair.rally : null);
+        function currentBall() {
+          if (g.mode !== "play") return null;
+          if (gameNow()) return gameNow();
+          if (acrobat() && ballTrick() && hero.program?.name === hero.act) return hero.program;
+          return null;
+        }
+        function strikeSound(a, force = 1) {
+          const pitch = [228, 158, 276, 232, 348][a.id];
+          synth(pitch, pitch * 0.48, 0.141, 0.23 * force, "sine", 0, 0, 0, 0.003);
+          synth(pitch * 1.83, pitch * 0.98, 0.084, 0.068 * force, "triangle", 0, 0, 0, 0.002);
+          synth(100, 60, 0.057, 0.16 * force, "noise", 0, 1370, 0, 0.003);
+        }
+        function hitPoint(a, squeeze = 0) {
+          const [y, z] = nosePoints[a.id];
+          a.head.updateWorldMatrix(true, false);
+          return a.head.localToWorld(
+            new V(0, y, z + (BALL_R * (1 - squeeze)) / (a.data.scale * a.head.scale.z)),
+          );
+        }
+        // Контакт, небольшое пружинящее движение и отрыв. При балансе связь с носом сохраняется.
+        function contactPose(e, t) {
+          const f = clip((t - e.at) / e.hold),
+            full = e.hold > 0.5;
+          const compress = sin(PI * clip((t - e.at) / min(0.186, e.hold))) ** 2;
+          const settle = smooth01((t - e.at) / 0.22) * smooth01((e.out - t) / 0.24);
+          const angle = full ? mix(e.tilt, 1.505 + 0.048 * sin(9 * t), settle) : e.tilt;
+          return {
+            angle: angle + 0.115 * f - 0.056 * compress,
+            rise: e.rise + 0.087 * f - 0.085 * compress,
+            lean: e.lean + 0.024 * sin(6 * t) * settle,
+            squeeze: compress * 0.124,
+            pitch: -0.083 - 0.061 * f + 0.071 * compress,
+            reach: 1 - 0.026 * compress,
+            roll: 0.041 * settle * sin(5 * t),
+          };
+        }
+        // Одна и та же цепочка поворотов используется для расчёта места удара и для показа позы.
+        function spinAngle(r, t) {
+          return r.name === "Карусель"
+            ? TAU * 1 * smooth01((t - r.first - 0.19) / (r.events[0].hold - 0.43))
+            : 0;
+        }
+        function mountPose(actor, p, t, r, k = 1) {
+          const a = actor.a,
+            rig = a.rig,
+            h = a.head;
+          const turn = spinAngle(r, t),
+            wal = a === wayne;
+          rig.rotation.set(mix(rig.rotation.x, p.pitch, k), turn, mix(rig.rotation.z, p.roll, k), "YXZ");
+          rig.position.set(
+            k * p.lean,
+            mix(rig.position.y, (actor.pos.y - a.p.y) / a.data.scale + p.rise, k),
+            0,
+          );
+          if (a === reggie) a.bend(a.extension * (1 - k), t * 4, 0, sin(t * 3));
+          else {
+            a.neck.rotation.x = mix(a.neck.rotation.x, -0.926 + 0.14 * (1 - p.reach), k);
+            a.neck.position.y = mix(a.neck.position.y, 0.112, k);
+            h.position.z = mix(h.position.z, (wal ? 0.69 : 0.557) * p.reach, k);
+            h.scale.setScalar(wal ? 1.245 : a === tsuki ? 1.1 : 1);
+          }
+          h.rotation.set(
+            mix(h.rotation.x, -p.angle - p.pitch - (a.neck ? -0.926 + 0.14 * (1 - p.reach) : 0), k),
+            mix(h.rotation.y, 0, k),
+            mix(h.rotation.z, -p.roll * 0.5, k),
+            "XYZ",
+          );
+        }
+        function anchor(actor, e, t, r) {
+          const a = actor.a,
+            save = a.p.clone(),
+            y = a.root.rotation.y;
+          if (a.neck) a.neck.scale.z = 1;
+          a.p.copy(actor.pos);
+          a.root.rotation.y = actor.yaw;
+          const p = contactPose(e, t);
+          mountPose(actor, p, t, r);
+          const v = hitPoint(a);
+          a.root.rotation.y = y;
+          a.p.copy(save);
+          return v;
+        }
+        function toss(from, to, clearance, G) {
+          const top = max(from.y, to.y) + clearance;
+          const up = sqrt((2 * (top - from.y)) / G),
+            down = sqrt((2 * (top - to.y)) / G);
+          return { from, to, top, G, dt: up + down };
+        }
+        function trajectory(arc, u, v) {
+          v.copy(arc.from).lerp(arc.to, u);
+          v.y += arc.G * 0.5 * arc.dt * arc.dt * u * (1 - u);
+          return v;
+        }
+        function setCourt(a, b, yaw) {
+          const gap = 3.4 + 0.78 * (a.data.face + b.data.face);
+          let best = Infinity,
+            chosen;
+          // Оставляем ведущего на месте, напарнику выбираем свободный участок рядом.
+          for (const turn of [0, 0.4, -0.4, 0.78, -0.78, 1.36, -1.36])
+            for (const s of [-1, 1]) {
+              const dir = yaw + turn,
+                v = new V(cos(dir) * s, 0, -sin(dir) * s);
+              const dest = a.p.clone().addScaledVector(v, gap);
+              let cost =
+                abs(turn) * 1.9 +
+                flatDistance(b.p, dest) * 0.53 +
+                abs(max(0, ground(dest)) - max(0, ground(a.p))) * 0.82;
+              if (abs(dest.x) > 16.3 || dest.z > 6 || dest.z < -111) cost += 50;
+              if (hasRoof(dest) !== hasRoof(a.p)) cost += 23;
+              for (const o of blocks)
+                if (!o.clear && abs(dest.z - o.z) < 2 && abs(dest.x - o.obj.position.x) < o.w + 0.91)
+                  cost += 8;
+              for (const other of cast)
+                if (other !== a && other !== b && !other.joined && flatDistance(other.p, dest) < 2.4)
+                  cost += 6;
+              if (cost < best) {
+                best = cost;
+                chosen = { dir, s, dest, gap };
+              }
+            }
+          return chosen;
+        }
+        function planBall(a, b, name) {
+          const solo = !b,
+            wet = hasRoof(a.p),
+            G = wet ? 5.9 : gravity;
+          const court = solo ? { dir: g.yaw, s: 1, gap: 0 } : setCourt(a, b, g.yaw);
+          const r = {
+            name,
+            solo,
+            wet,
+            dir: court.dir,
+            actors: [],
+            events: [],
+            t: 0,
+            first: solo ? 1.39 : 1.8,
+            points: 0,
+            hits: 0,
+            feedback: "",
+            until: 0,
+            side: court.s,
+            gap: court.gap,
+          };
+          loose = null;
+          g.call = 0;
+          treat = null;
+          guest = null;
+          for (const animal of solo ? [a] : [a, b]) {
+            const pos = animal === a ? a.p.clone() : court.dest;
+            const dry = ground(pos) > 0.04;
+            pos.y = wet ? -5.68 : solo ? max(0.155, ground(pos)) + 0.516 : heightAt(animal, pos, 0.058);
+            const toward = animal === a ? court.s : -court.s;
+            r.actors.push({
+              a: animal,
+              pos,
+              src: animal.p.clone(),
+              from: animal.root.rotation.y,
+              yaw: r.dir + (solo ? 0.99 : toward * 1.39),
+              dry,
+              events: [],
+            });
+            animal.small = animal.jump = animal.fright = animal.joy = 0;
+            if (!solo) {
+              animal.turn = animal.ttl = animal.feelTime = 0;
+              animal.act = "";
+            }
+          }
+          const heights = solo
+            ? name === "Подброс"
+              ? [1.05, 1.66]
+              : name === "Чеканка"
+                ? [0.43, 0.62, 0.41, 0.67, 0.87]
+                : []
+            : [0.96, 1.25, 0.81, 1.37, 0.92, 1.13, 0.74, 1.42];
+          r.center = solo ? a.p.clone() : a.p.clone().lerp(court.dest, 0.5);
+          r.center.y = min(...r.actors.map((o) => o.pos.y - o.a.data.ground));
+          const total = heights.length;
+          for (let i = 0; i <= total; i++) {
+            const actor = r.actors[solo ? 0 : i % 2],
+              last = i === total;
+            const hold = !total
+              ? 3.88
+              : last
+                ? 1.03
+                : i === 0
+                  ? 0.68
+                  : solo
+                    ? 0.141
+                    : actor.a === wayne
+                      ? 0.186
+                      : 0.144;
+            const e = {
+              actor,
+              i,
+              hold,
+              last,
+              tilt: solo ? 1.47 + 0.041 * sin(i * 2) : 1.009 + 0.093 * cos(i * 2.47),
+              rise: solo
+                ? 0.022
+                : actor.dry
+                  ? 0.049
+                  : 0.165 + (actor.a === tsuki ? 0.17 : 0.01) + 0.068 * sin(i * 2.66),
+              lean: solo ? 0.107 * sin(i * 2.19) : 0.097 * sin(i * 2.24),
+              at: 0,
+              out: 0,
+              hit: false,
+            };
+            r.events.push(e);
+            actor.events.push(e);
+          }
+          for (const e of r.events) {
+            const last = r.events[e.i - 1];
+            e.at = last ? last.out : r.first;
+            e.out = e.at + e.hold;
+            e.touch = anchor(e.actor, e, e.at, r);
+            if (last) {
+              last.arc = toss(last.send, e.touch, heights[e.i - 1] * (wet ? 0.71 : 1), G);
+              e.at += last.arc.dt;
+              e.out = e.at + e.hold;
+              e.touch = anchor(e.actor, e, e.at, r);
+              last.arc.to = e.touch;
+            }
+            e.spin = last ? last.spin + 0.34 * last.hold + last.twist : 1.21;
+            e.twist = (solo ? 1 : court.s * (e.i % 2 ? -1 : 1)) * (2.79 + 0.58 * cos(e.i * 2.71));
+            e.send = anchor(e.actor, e, e.out, r);
+          }
+          const first = r.events[0],
+            last = r.events[total];
+          const front = new V(sin(r.dir), 0, cos(r.dir)),
+            right = new V(cos(r.dir), 0, -sin(r.dir));
+          const incoming = first.touch
+            .clone()
+            .addScaledVector(front, 1.63)
+            .addScaledVector(right, (solo ? 1 : r.side) * 0.64);
+          incoming.y += wet ? 1.4 : 2.7;
+          r.intro = toss(incoming, first.touch, 0.018, G);
+          const goal = last.send
+            .clone()
+            .addScaledVector(front, solo ? 1.8 : 1.39)
+            .addScaledVector(right, solo ? 0.9 : r.side * 1.59);
+          goal.y = wet ? -4.19 : max(0.07, ground(goal) + BALL_R);
+          last.arc = toss(last.send, goal, 0.39, G);
+          r.landing = last.out + last.arc.dt;
+          r.duration = r.landing + 0.76;
+          r.peak = max(...r.events.map((e) => e.arc.top));
+          return r;
+        }
+        // Кадры полёта считаем по абсолютному времени, шаг физики не влияет на точность касания.
+        function sampleBall(r) {
+          const t = r.t,
+            first = r.events[0],
+            v = toy.position;
+          r.holder = null;
+          r.compression = 0;
+          r.spin = first.spin + 3.3 * (t - first.at);
+          toy.visible = t > first.at - r.intro.dt;
+          if (t < first.at) {
+            const u = clip(1 + (t - first.at) / r.intro.dt);
+            trajectory(r.intro, u, v);
+            toy.scale.setScalar(smooth01(u * 7));
+            return;
+          }
+          for (const e of r.events) {
+            if (t < e.out) {
+              r.spin = e.spin + 0.34 * (t - e.at);
+              r.holder = e;
+              r.compression = contactPose(e, t).squeeze;
+              v.copy(e.touch);
+              return;
+            }
+            if (t < e.out + e.arc.dt) {
+              const u = (t - e.out) / e.arc.dt;
+              r.spin = e.spin + 0.34 * e.hold + e.twist * u;
+              trajectory(e.arc, u, v);
+              // За точный удар пас становится выше, сохраняя расчётное время следующего приёма.
+              if (e.bonus && !e.last) {
+                const lift = clip(
+                  (t - max(e.bonusTime, e.out)) / (e.out + e.arc.dt - max(e.bonusTime, e.out)),
+                );
+                v.y += (e.perfect ? 0.24 : 0.13) * 4 * lift * (1 - lift);
+              }
+              return;
+            }
+          }
+          toy.visible = false;
+        }
+        function animatePlayer(actor, r) {
+          const t = r.t,
+            a = actor.a;
+          let e = actor.events[0];
+          for (const next of actor.events) if (next.at <= t || next.at - t < t - e.out) e = next;
+          const dt = t < e.at ? e.at - t : t > e.out ? t - e.out : 0;
+          const approach = t < e.at;
+          const peer = r.solo ? actor.events[e.i + (approach ? -1 : 1)] : null;
+          const available = peer ? (approach ? e.at - peer.out : peer.at - e.out) * 0.485 : 1;
+          const wait = smooth01(dt / min(available, approach ? 0.64 : 0.58)),
+            mass = [1, 0.66, 1.17, 0.89, 1.39][a.id];
+          const prep = sin(PI * wait),
+            w = sin(t * 3.7 + a.id);
+          const p = contactPose(e, clip(t, e.at, e.out));
+          const target = toy.position,
+            range = flatDistance(actor.pos, target);
+          const watch = clip(
+            atan2(target.y - actor.pos.y - a.data.scale * 0.82, max(0.18, range - 0.71 * a.data.scale)),
+            0.045,
+            1.32,
+          );
+          p.angle = mix(p.angle, watch, wait) + (approach ? -0.113 : 0.123) * prep;
+          const cheer = e.bonus && !approach ? prep : 0;
+          p.rise += 0.117 * cheer;
+          p.rise = mix(p.rise, 0.017 * w * mass, wait) + (approach ? -0.082 : 0.067) * mass * prep;
+          p.pitch = mix(p.pitch, 0.025 * w, wait) + (approach ? 0.064 : -0.066) * prep;
+          p.reach += wait * 0.054 * sin(t * 3.7);
+          p.lean = mix(p.lean, 0.039 * w, wait);
+          p.roll += 0.08 * w * wait;
+          const enter = smooth01((t - 0.08) / 0.84),
+            exit = smooth01((r.duration - t) / 0.62),
+            blend = enter * exit;
+          mountPose(actor, p, t, r, blend);
+          if (!r.solo) {
+            const diff = atan2(target.x - a.p.x, target.z - a.p.z) - actor.yaw;
+            a.head.rotation.y += clip(atan2(sin(diff), cos(diff)), -0.38, 0.38) * wait * blend;
+          }
+          a.jaw.rotation.x += blend * (0.065 + 0.16 * prep + 0.05 * w);
+          for (const [i, fin] of a.flippers.entries()) {
+            const sign = i ? 1 : -1;
+            const lift =
+              (1 - wait) * 0.31 +
+              (approach ? -0.17 : 0.35) * prep +
+              0.22 * cheer +
+              0.086 * sin(t * 4.3 + sign * 0.4);
+            const angle = actor.dry ? -0.36 + lift * 0.42 : -0.28 + lift;
+            fin.rotation.z = mix(fin.rotation.z, sign * (angle + (r.name === "Карусель" ? 0.235 : 0)), blend);
+            fin.rotation.y = mix(fin.rotation.y, sign * (0.22 - 0.21 * prep + 0.084 * w), blend);
+            fin.rotation.x = mix(fin.rotation.x, -0.36 - 0.46 * lift, blend);
+            a.feet[i].rotation.x += 0.17 * blend * sin(t * 4 - sign * 0.64);
+            if (a.brows) a.brows[i].position.y += 0.035 * prep;
+            a.eyes[i].scale.y *= 1 - 0.49 * p.squeeze * 7;
+          }
+          if (r.solo) {
+            const level = actor.pos.y - 0.516;
+            if (!actor.dry && !r.wet) {
+              floatRing.visible = true;
+              floatRing.position.set(a.p.x, level - 0.58 * (1 - blend), a.p.z);
+              floatRing.scale.setScalar(0.2 + 0.8 * blend);
+            }
+            a.shade.visible = !r.wet;
+            a.shade.position.set(a.p.x, level + 0.013 - 0.59 * (1 - blend), a.p.z);
+            a.shade.rotation.set(-PI / 2, 0, actor.yaw + spinAngle(r, t));
+            a.shade.scale.setScalar(blend);
+          }
+        }
+        // Отскок от песка или плавание на волнах после последнего паса.
+        function landBall(r) {
+          const last = r.events.at(-1),
+            arc = last.arc,
+            p = arc.to.clone();
+          const speed = p
+            .clone()
+            .sub(arc.from)
+            .multiplyScalar(0.26 / arc.dt);
+          const dry = ground(p) > -0.04;
+          speed.y = dry ? 1.77 : 0;
+          loose = { p, speed, dry, wet: r.wet, age: 0, spin: last.spin + 0.34 * last.hold + last.twist };
+          if (!dry && !r.wet) {
+            sound("splash");
+            emit(drops, p, 15, 1.13);
+            wave(p);
+          } else strikeSound(r.actors[0].a, 0.54);
+        }
+        function rollBall(dt) {
+          const q = loose;
+          if (!q || g.mode !== "play") return;
+          q.age += dt;
+          const p = q.p,
+            v = q.speed;
+          if (flatDistance(p, P) > 32) {
+            loose = null;
+            return;
+          }
+          const s = ground(p);
+          if (q.dry) {
+            v.y -= gravity * dt;
+            if (p.y + v.y * dt < s + BALL_R) {
+              p.y = s + BALL_R;
+              v.y = v.y < -0.7 ? -v.y * 0.38 : 0;
+            }
+            if (p.y < 0.19 && s < -0.13) {
+              q.dry = false;
+              emit(drops, p, 8);
+              sound("splash");
+            }
+          } else {
+            const target = q.wet ? -1.97 : 0.156 + 0.053 * sin(3.1 * g.time + p.x);
+            v.y += dt * (19 * (target - p.y) - 6.8 * v.y);
+
+            if (s > 0.04 && p.y > -0.2) {
+              q.dry = true;
+              p.y = s + BALL_R;
+            }
+          }
+          const d = flatDistance(p, P);
+          if (
+            q.age > 0.7 &&
+            d < hero.data.face + 0.55 &&
+            abs(p.y - P.y) < 1.4 &&
+            g.power > 0.13 &&
+            !scenePair &&
+            d > 0.01
+          ) {
+            const push = 1.2 + g.power * 2.4;
+            v.set(((p.x - P.x) * push) / d, 1.26, ((p.z - P.z) * push) / d);
+            q.age = 0;
+            strikeSound(hero, 0.7);
+          }
+          const fr = Math.exp(-dt * (q.dry ? 1.35 : 1.74));
+          v.x *= fr;
+          v.z *= fr;
+          p.addScaledVector(v, dt);
+          q.spin += dt * (hypot(v.x, v.z) / BALL_R + 0.14);
+          toy.visible = true;
+          toy.position.copy(p);
+          vinyl.rotation.set(1.14, q.spin, 0.51 + 0.1 * sin(q.spin * 1.4));
+        }
+        function finishBallFrame(r, dt) {
+          if (r && r.t < r.landing) {
+            if (r.holder) toy.position.copy(hitPoint(r.holder.actor.a, r.compression));
+            const spin = r.spin;
+            vinyl.rotation.set(1.14 + 0.19 * sin(r.t * 2), spin, 0.51 + 0.27 * sin(r.t * 1.64));
+            if (r.compression > 1e-6) {
+              const actor = r.holder.actor.a;
+              toy.quaternion.copy(actor.head.getWorldQuaternion(new T.Quaternion()));
+              toy.scale.set(1 + r.compression * 0.45, 1 + r.compression * 0.45, 1 - r.compression);
+              vinyl.quaternion.premultiply(toy.quaternion.clone().invert());
+            }
+          } else rollBall(dt);
+          ballShade.visible = false;
+          if (!toy.visible) return;
+          const y = max(0.075, ground(toy.position) + 0.015);
+          const z = toy.position.y - y;
+          if (z < 0.035 || z > 4.9) return;
+          ballShade.visible = true;
+          ballShade.position.copy(toy.position);
+          ballShade.position.y = y;
+          ballShade.scale.setScalar(0.9 + z * 0.32);
+          ballShade.material.opacity = 0.48 / (0.71 + z);
+        }
+        function moveRally(q) {
+          const r = q.rally,
+            t = q.t;
+          r.t = t;
+          for (const actor of r.actors) {
+            const a = actor.a,
+              k = smooth01(t / 1.03);
+            a.p.lerpVectors(actor.src, actor.pos, k);
+            if (!r.wet && k < 1) a.p.y = max(a.p.y, ground(a.p) + a.data.ground);
+            a.root.rotation.y = rotateTo(actor.from, actor.yaw, smooth01(t / 0.87));
+            a.power = (1 - k) * 0.74;
+            a.air = 1;
+            if (!actor.dry && k < 1 && actor.src.y < -0.61 && a.p.y > -0.44 && !actor.surfaced) {
+              emit(drops, a.p, 12, 0.93);
+              actor.surfaced = true;
+            }
+          }
+          ballEvents(r);
+        }
+        function ballEvents(r) {
+          const t = r.t;
+          for (const e of r.events)
+            if (!e.hit && t >= e.at) {
+              e.hit = true;
+              strikeSound(e.actor.a, e.i ? 1 : 0.75);
+              if (!r.solo && e.i > 0) {
+                if (e.bonus) emit(stars, e.touch, 6, 0.56);
+                if (e.i === 4) sound("trill", e.actor.a);
+              }
+              if (r.solo && e.i) noteTone(440 + 66 * e.i);
+            }
+          if (!r.landed && t >= r.landing) {
+            r.landed = true;
+            landBall(r);
+            if (!r.solo) {
+              sound("happy");
+              if (r.hits === 8) award("Восемь точных пасов");
+            }
+          }
+        }
+        function passInput() {
+          const r = gameNow();
+          if (!r || modal || overlay || r.t < r.first || r.t > r.events.at(-1).at + 0.245) return;
+          const e = r.events.find((n) => n.i > 0 && r.t <= n.at + 0.245);
+          if (!e || e.tapped || r.t < e.at - 0.56) return;
+          e.tapped = true;
+          const error = abs(r.t - e.at);
+          const ok = error <= 0.245,
+            perfect = error < 0.111;
+          const score = perfect ? 50 : ok ? 25 : 0;
+          r.feedback = perfect ? "Точно!  +50" : ok ? "Есть!  +25" : "Рановато";
+          r.until = max(r.t, e.at) + 0.37;
+          if (ok) {
+            r.hits++;
+            r.points += score;
+            g.score += score;
+            e.bonus = true;
+            e.perfect = perfect;
+            e.bonusTime = r.t;
+            if (e.hit) emit(stars, e.touch, 6, 0.56);
+            noteTone(perfect ? 960 : 710, max(0, e.at - r.t));
+          }
+        }
+        function ballCamera(r) {
+          const h = r.center.y,
+            top = r.peak + BALL_R;
+          const wide = r.solo ? 4.54 : r.gap + max(...r.actors.map((k) => k.a.data.scale * 3.24));
+          const vert = (top - h + 0.38) * (r.solo ? 1.22 : 1.51);
+          const fov = portrait ? 64 : 54;
+          const radius = max(
+            r.solo ? 5.91 : 6.3,
+            (vert * 0.5) / Math.tan((fov * PI) / 360),
+            (wide * 0.56 * height) / width / Math.tan((fov * PI) / 360),
+          );
+          const dir = r.solo ? g.yaw : r.dir + 0.076 * sin(r.t * 0.69);
+          aim.set(r.center.x, mix(h, top, r.solo ? 0.5 : 0.49), r.center.z);
+          if (r.solo) {
+            aim.x += sin(r.actors[0].yaw) * 0.34;
+            aim.z += cos(r.actors[0].yaw) * 0.34;
+          }
+          eye.set(aim.x + radius * sin(dir), aim.y + 1.1, aim.z + radius * cos(dir));
+        }
+
         function updateLagoon(dt) {
           g.wave = max(0, g.wave - dt);
           g.scan = max(0, g.scan - dt);
@@ -4535,6 +5301,10 @@ THE SOFTWARE.
           const q = scenePair;
           q.state = "rest";
           q.next = g.elapsed + 17;
+          if (q.type === "game") {
+            showRally(null);
+            if (q.rally.hits) notice("Точные пасы  " + q.rally.hits + " / 8  ·  +" + q.rally.points, 2.3);
+          }
           for (let a of [q.a, q.b]) {
             a.ttl = 0;
             a.lift = 0;
@@ -4565,7 +5335,18 @@ THE SOFTWARE.
           q.center.z = clip(q.center.z, -109, 4);
           q.direction = g.yaw;
           q.fight = type === "love" && Math.random() < 0.29;
-          q.duration = type === "double" ? 4.1 : type === "game" ? 5 : 4.45;
+          q.duration = type === "double" ? 4.1 : 4.45;
+          if (type === "game") {
+            q.rally = planBall(a, b, "Пасы");
+            q.center = q.rally.center;
+            q.direction = q.rally.dir;
+            q.duration = q.rally.duration;
+            clearControls();
+            g.still = 0.5;
+            g.cheer = 0;
+            g.power = 0;
+            showRally(q.rally);
+          }
           a.ttl = b.ttl = 0;
           a.act = b.act = "";
           a.juggle = b.juggle = false;
@@ -4578,6 +5359,10 @@ THE SOFTWARE.
             t = (q.t += dt);
           if (t > q.duration) {
             endPair();
+            return;
+          }
+          if (type === "game") {
+            moveRally(q);
             return;
           }
           const step = t < 1.02 ? 0 : t < 2.48 ? 1 : 2,
@@ -4609,7 +5394,7 @@ THE SOFTWARE.
                 act(a, "Кивок", 1);
                 act(b, "Кивок", 1);
               }
-              if (type === "play" || type === "game") {
+              if (type === "play") {
                 sound("trill", b);
                 emotion(b, "♪");
               }
@@ -4653,24 +5438,15 @@ THE SOFTWARE.
                 act(b, "Ласка", 2.8);
                 sound("trill", b);
               }
-              if (type === "game") {
-                act(a, "Акушу", 2.52);
-                act(b, "Акушу", 2.52);
-                sound("bell");
-              }
             }
             if (step === 2) {
               if (type === "meet") g.met = true;
-              if (type !== "double" && type !== "game") {
+              if (type !== "double") {
                 emotion(a, "♥", 1.8);
                 emotion(b, "♥", 1.8);
                 act(a, type === "buddies" ? "Бай-бай" : "Ласка", 1.79);
                 act(b, type === "buddies" ? "Хлопки" : "Ласка", 1.79);
                 sound("happy");
-              } else if (type === "game") {
-                emotion(a, "♪");
-                emotion(b, "♥");
-                sound("trill", a);
               }
             }
           }
@@ -4690,16 +5466,7 @@ THE SOFTWARE.
             a.lift = 1.41 * sin(k * PI);
             gap -= 0.35;
           }
-          if (type === "game") {
-            gap = max(3.8, reach + 1);
-            const u = 0.5 + 0.5 * cos(t * 4.2);
-            toy.visible = true;
-            toy.position.copy(center);
-            toy.position.x += cos(direction) * gap * (u - 0.5);
-            toy.position.z -= sin(direction) * gap * (u - 0.5);
-            toy.position.y = max(a.p.y, b.p.y) + 1.12 + abs(sin(t * 4.2)) * 1.13;
-            toy.rotation.x = t * 3;
-          }
+
           if (type === "meet") gap += 0.19 - 0.094 * sin(k * PI);
           for (let actor of [a, b]) {
             const side = actor === a ? -1 : 1;
@@ -4756,6 +5523,8 @@ THE SOFTWARE.
           seenTricks.clear();
           awards.clear();
           toy.visible = false;
+          loose = null;
+          reggie.program = null;
           setHole(null);
           for (const q of pairs) {
             q.state = "rest";
@@ -5232,6 +6001,11 @@ THE SOFTWARE.
                   ? 4.3
                   : 3.22,
             );
+            if (solo && ballTrick()) {
+              hero.program = planBall(hero, null, name);
+              hero.front = hero.program.actors[0].yaw;
+              hero.span = hero.ttl = hero.program.duration;
+            }
             hero.turn = hero.ttl;
             g.still = max(g.still, 0.4);
             if (name === "Лай") bark(hero);
@@ -5391,8 +6165,7 @@ THE SOFTWARE.
             groundY = stageY();
           const rear = ["На задних", "Пируэт", "Танго"].includes(name);
           const high = stand(),
-            acro = jumpingTrick(),
-            balloon = ballTrick();
+            acro = jumpingTrick();
           const one = name === "На одном",
             walk = name === "На задних",
             claps = name === "Хлопки";
@@ -5489,27 +6262,6 @@ THE SOFTWARE.
               sound("clap");
               if (!beach(a)) emit(drops, P, 12, 1.05);
             }
-          } else if (balloon) {
-            nod = -1.26 + 0.079 * sway;
-            roll = 0.085 * sway;
-            finZ = -0.16 + 0.152 * sin(step);
-            if (name === "Карусель") {
-              yaw = beat * 2;
-              finY = -0.08;
-              finZ = 0.08;
-            }
-            if (name !== "Карусель") yaw = 0.9 + 0.14 * sin(turn);
-            if (name === "Подброс") {
-              nod += 0.32 * cos(2 * turn);
-              pitch = 0.114 * cos(2 * turn);
-              y += 0.133 * abs(sway);
-            }
-            if (name === "Чеканка") {
-              look = 0.28 * bob;
-              roll = 0.16 * bob;
-              nod += 0.184 * cos(step);
-              finZ = 0.26 * bob;
-            }
           } else if (claps) {
             pitch = -0.39;
             finX = -0.74;
@@ -5598,21 +6350,7 @@ THE SOFTWARE.
               a.eyes[i].scale.y *= 1 - 0.91 * hide;
             }
           }
-          if (balloon) {
-            toy.visible = true;
-            toy.scale.setScalar(f);
-            const rounds = name === "Подброс" ? 2 : name === "Чеканка" ? 4 : 0,
-              k = (v * rounds) % 1;
-            const air = 4 * k * (1 - k);
-            toy.position.set(0, 0.012, 0.715);
-            head.localToWorld(toy.position);
-            toy.position.y += 0.282 * f + air * (rounds === 2 ? 1.31 : 0.54);
-            toy.rotation.set(time * 2 + turn, turn * 3, time);
-            if (rounds && Math.floor(v * rounds) > a.hits) {
-              a.hits++;
-              noteTone(495 + 70 * a.hits);
-            }
-          }
+
           if (ground(a.p) < 0.115 && !hasRoof(P)) {
             floatRing.visible = true;
             floatRing.position.set(P.x, groundY - (1 - f) * 0.6, P.z);
@@ -5713,6 +6451,14 @@ THE SOFTWARE.
         }
 
         function poseCast(dt, menu) {
+          const actBall = menu ? null : currentBall();
+          if (actBall) {
+            if (actBall.solo) {
+              actBall.t = hero.span - hero.ttl;
+              ballEvents(actBall);
+            }
+            sampleBall(actBall);
+          }
           floatRing.visible = false;
           resetFins();
           reggie.shade.scale.setScalar(1);
@@ -5766,6 +6512,11 @@ THE SOFTWARE.
             }
             if (a.turn > 0 && !inScene(a) && a === hero && g.still > 0.1)
               a.root.rotation.y = rotateTo(a.root.rotation.y, acrobat() ? a.front : g.yaw, ease(12, dt));
+            const partner = actBall?.actors.find((o) => o.a === a);
+            if (partner) {
+              animatePlayer(partner, actBall);
+              continue;
+            }
             if (a.jump > 0) a.rig.rotation.x = -(a.jump - 0.61) * 1.12;
             if (a.small > 0) {
               a.rig.scale.set(0.59, 0.65, 0.82);
@@ -5888,17 +6639,7 @@ THE SOFTWARE.
                 a.head.rotation.x += 0.39 * f * sin(u * PI * 7);
                 a.neck.rotation.x += 0.116 * f * sin(u * PI * 7 - 0.53);
                 break;
-              case "Мячик": {
-                tilt(-1.05);
-                a.rig.rotation.z += 0.085 * f * beat;
-                toy.visible = true;
-                toy.scale.setScalar(f);
-                a.head.updateWorldMatrix(true, false);
-                toy.position.copy(a.head.localToWorld(new V(0, 0.02, 0.713)));
-                toy.position.y += 0.28 + 0.065 * abs(beat);
-                toy.rotation.set(t * 0.9, t * 2, t * 0.82);
-                break;
-              }
+
               case "Хлопки":
                 fins(0.16 + 0.13 * beat, -1.82 - 0.46 * beat, -0.75);
                 a.rig.position.y += 0.08 * f * abs(beat);
@@ -6151,7 +6892,7 @@ THE SOFTWARE.
             !g.notice
           )
             notice("Край лагуны. Поверни к стрелке", 1.45);
-          if (inScene(hero) && !hasRoof(P)) hero.air = 1;
+          if (inScene(hero) && (!hasRoof(P) || gameNow())) hero.air = 1;
           hero.air = clip(hero.air + dt * (swimming && !inHole ? -1 / hero.data.breath : 0.73));
           if (hero.air < 0.22 && !g.low) {
             g.low = true;
@@ -6173,6 +6914,7 @@ THE SOFTWARE.
           }
           swimSchools(dt, g.elapsed);
           if (
+            !currentBall() &&
             everyone() &&
             g.count >= LAGOON.goal &&
             abs(P.z - LAGOON.finish.z) < 0.8 &&
@@ -6255,6 +6997,10 @@ THE SOFTWARE.
             };
         canvas.onpointerdown = (e) => {
           if (modal || overlay || g.mode !== "play" || dragId !== null) return;
+          if (gameNow()) {
+            passInput();
+            return;
+          }
           dragId = e.pointerId;
           canvas.setPointerCapture(dragId);
           lastX = e.clientX;
@@ -6416,7 +7162,8 @@ THE SOFTWARE.
             P.z + z * radius * cos(pitch),
           );
           aim.set(P.x - 2.4 * x, P.y + 0.23, P.z - 2.4 * z);
-          if (scenePair) {
+          if (currentBall()) ballCamera(currentBall());
+          else if (scenePair) {
             const center = scenePair.center;
             const cy = (scenePair.a.p.y + scenePair.b.p.y) * 0.5 + 0.32;
             eye.set(center.x + x * radius, cy + 1.6, center.z + z * radius);
@@ -6462,7 +7209,8 @@ THE SOFTWARE.
             if (landY > -0.35) rise = max(rise, base + (landY + 0.67 - base) / k);
           }
           eye.y = max(eye.y, min(7.6, rise));
-          if (hasRoof(eye) && eye.y > -0.71 && P.y < -0.65) eye.y = -0.88;
+          if (currentBall()?.wet) eye.y = aim.y + 0.24;
+          else if (hasRoof(eye) && eye.y > -0.71 && P.y < -0.65) eye.y = -0.88;
           camera.position.lerp(eye, snap ? 1 : ease(7.7, dt));
           focus.lerp(aim, snap ? 1 : ease(11.4, dt));
           camera.lookAt(focus);
@@ -6945,6 +7693,17 @@ THE SOFTWARE.
             return true;
           }
           if (g.mode !== "play" || modal) return false;
+          if (gameNow()) {
+            if (code === "Space" || code === "Enter") {
+              e.preventDefault();
+              if (!e.repeat) passInput();
+              return true;
+            }
+            if (code === "Escape") {
+              endPair();
+              return true;
+            }
+          }
           if (
             code === "Tab" ||
             /^Digit[1-5]$/.test(code) ||
@@ -6990,7 +7749,64 @@ THE SOFTWARE.
             hudNext = 0;
           }
         };
+        // Партнёры разыгрывают восемь передач сами. За нажатие в ритм даём очки.
+        function showRally(r) {
+          const active = !!r;
+          $("hud").classList.toggle("match", active);
+          show($("matchUI"), active);
+          if (!r) return;
+          const t = r.t;
+          if (!r.painted) {
+            r.painted = true;
+            text($("partners"), r.actors.map((k) => k.a.data.name).join("  ×  "));
+            for (let i = 0; i < 2; i++)
+              $("partner" + i)
+                .getContext("2d")
+                .drawImage(r.actors[i].a.canvas, 0, 0);
+            $("passList").replaceChildren(...r.events.slice(1).map(() => document.createElement("i")));
+          }
+          const e = r.events.find((v) => v.i > 0 && t < v.at + 0.245);
+          const u = e ? clip((t - e.at + 0.78) / 1.02) : 1;
+          const diff = e ? e.at - t : 1;
+          const ready = e && diff <= 0.245 && !e.tapped;
+          $("passButton").classList.toggle("ready", !!ready);
+          $("passButton").classList.toggle("done", !e);
+          $("beatDot").style.left = u * 100 + "%";
+          text(
+            $("passText"),
+            !e
+              ? "Пасы  " + r.hits + " / 8   ·   +" + r.points
+              : t < r.until
+                ? r.feedback
+                : ready
+                  ? "Отбить!"
+                  : touch
+                    ? "Нажми в зелёной зоне"
+                    : "Пробел в зелёной зоне",
+          );
+          for (let j = 0; j < 8; j++) {
+            const d = r.events[j + 1],
+              el = $("passList").children[j];
+            const state = d.bonus ? "gold" : d === e ? "next" : d.hit ? "auto" : "";
+            if (el.className !== state) el.className = state;
+          }
+        }
+        $("stopRally").onclick = () => {
+          if (gameNow()) endPair();
+        };
+        $("passButton").onpointerdown = (e) => {
+          e.preventDefault();
+          passInput();
+        };
+        $("passButton").onclick = (e) => {
+          if (!e.detail) passInput();
+        };
+
         function partyHud() {
+          if (gameNow()) {
+            showRally(gameNow());
+            return;
+          }
           const pick = nearby();
           const solo = acrobat() && g.mode === "play";
           $("hud").classList.toggle("showtime", solo);
@@ -7155,7 +7971,9 @@ THE SOFTWARE.
             g.cheer = 0;
           }
           reefProps.visible = !menu;
+          toy.quaternion.identity();
           poseCast(dt, menu);
+          finishBallFrame(currentBall(), dt);
           if (!menu) giftStep(dt);
           else giftFish.visible = false;
           music();
